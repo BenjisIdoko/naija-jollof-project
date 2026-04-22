@@ -1,0 +1,20 @@
+{
+  "name": "naija-jollof-nyc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nigerian Jollof NYC storefront + admin with SQLite backend",
+  "scripts": {
+    "start": "node server/index.js",
+    "hash-password": "node server/hash-password.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.7.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1"
+  }
+}

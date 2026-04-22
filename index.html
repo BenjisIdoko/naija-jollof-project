@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nigerian Jollof NYC — The Modern Griot Experience</title>
+<link rel="stylesheet" href="assets/styles.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface min-h-screen">
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav class="glass-nav fixed top-0 w-full z-50">
+  <div class="flex justify-between items-center px-5 md:px-12 h-[68px] max-w-[1520px] mx-auto">
+    <a onclick="go('home')" href="#home" class="text-xl md:text-2xl font-black text-primary-container tracking-tighter uppercase select-none">Nigerian Jollof NYC</a>
+    <div class="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-semibold">
+      <a onclick="go('menu')" href="#menu" class="text-on-surface/55 hover:text-tertiary transition-colors">Menu</a>
+      <a onclick="go('story')" href="#story" class="text-on-surface/55 hover:text-tertiary transition-colors">Our Story</a>
+      <a class="text-on-surface/55 hover:text-tertiary transition-colors cursor-pointer">Locations</a>
+      <a onclick="go('catering')" href="#catering" class="text-on-surface/55 hover:text-tertiary transition-colors">Catering</a>
+      <a class="text-on-surface/55 hover:text-tertiary transition-colors cursor-pointer">Reservations</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a onclick="go('cart')" href="#cart" class="relative p-2 text-on-surface/55 hover:text-on-surface transition-colors">
+        <span class="ms material-symbols-outlined text-[26px]">shopping_bag</span>
+        <span id="nb" class="absolute -top-0.5 -right-0.5 bg-primary-container text-white text-[10px] font-black w-[18px] h-[18px] rounded-full items-center justify-center hidden flex">0</span>
+      </a>
+      <button onclick="go('cart')" class="btn-cta text-on-primary-container px-4 md:px-6 py-2.5 rounded-xl font-bold text-sm jg">Order Now</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════ APP ═══════════════ -->
+<div id="app"></div>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div class="toast-pop" id="toast">
+  <div class="bg-surface-container-highest text-on-surface px-5 py-4 rounded-2xl flex items-center gap-4 shadow-2xl border border-white/8 max-w-[320px]">
+    <div class="w-9 h-9 rounded-full bg-tertiary/20 flex items-center justify-center flex-shrink-0">
+      <span class="ms material-symbols-outlined text-tertiary text-[20px]">check_circle</span>
+    </div>
+    <div>
+      <p class="font-bold text-sm leading-tight" id="t-title">Added to feast!</p>
+      <p class="text-xs text-on-surface-variant mt-0.5" id="t-sub">View cart to checkout</p>
+    </div>
+    <a onclick="go('cart')" href="#cart" class="text-tertiary text-xs font-black hover:underline ml-auto flex-shrink-0">View</a>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  IMAGE ASSETS
+// ════════════════════════════════════════
+const I={
+  jollof:'https://lh3.googleusercontent.com/aida-public/AB6AXuCkJlInBIXadRFSh7RKVxZzAfJp4FhpglDKBshCt3RRk1Z7qkouLH3JJE6p8mfHl6C3euAdh9sfPn5CrR0rr92qtel-jQ3NplWQGa1RGT7EgTUvTLyNrOqkT5W-IsG9aW7WqzTnmE2qf-DQkKwU2X_uPhcai-B6LLhhDWUKUVfzDejTwCezME_7Y3US0vcPyTGVNIWHrlTO9QTbEEFqWLE0gfSEo5JCExgsFDNRyFiHmkHQi3EPmxprm4V5t_kWX4rRKkg7m6v6uKw',
+  turkey:'https://lh3.googleusercontent.com/aida-public/AB6AXuAtpvYLwF30eOoUhK-CD1-RkMJZXyW0D8itVhZnwArWZfMBe3gtRi05-GRwZSJP9RcDdnViJg0XefaC7qebhmjY70gwTNBjv2fPmUukGbSoloTYQLyDLCNgjefn88dAA9oCk9fkgt_okVj9lcoaYOkx1dUtqSScLu9ysXwRLGN4rgByBwp8ye6oFCAFi6lRbg7XLTFdXbQK27cjCvxelt0v9k40AP9t4NyjPqYNHjbpGY3UaSbPvcbMtpsBSLiacf3oFsQpxOegI1Q',
+  plantain:'https://lh3.googleusercontent.com/aida-public/AB6AXuDIDyBch0tpnPQZZsigCTFdaT8gZXlNLJQPOumzA4mV-7e_lXqMFQ4KbBYbW-Bqj70C9MQp2ojF6yfRD3f27Ml8dKSDHXr74q0ebB7JQGQTRTHHI6VPAGklBtEB8pKmChx3c3V-5rNdsj43YHMsWSBI-OTKkd4OdDHkv9ZgWolrUaYjqQFQ1LQxXqDLPyH9T0GXOLt7jDD-pNc3EkW8X4do7nxEoXr2yj0Rq0aV9mfogeH1ll95TSYAHzyH5bT0TnNGjMDW3CXASt4',
+  zobo:'https://lh3.googleusercontent.com/aida-public/AB6AXuCjaM09GMw6TG0EOwPVd_5UnhInPqmhM0PJaBnoO3TFqm4YPmtoY4-MNsQRxWFuss5MYYCiCfNjvJsYyvBROqipVKKSFAbX7xI77wBc1r71YxcDF0L4RTDzbbaXPMB0YmOzgMBw0o3hy4MT6XcAFiCpGdkUnMw58L_YGiuJrdDXSZnb71_Vo3NQMzOubKmfNNL_I9Us3WnFofgt8X_YhtV-pwbMJAKw2O9DXbGTDo0Lt6P05ohJi8yndub-ECUhzGZwFmNK-J3y6cc',
+  suya:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=900&q=80',
+  mackerel:'https://images.unsplash.com/photo-1510130387422-82bed34b37e9?w=900&q=80',
+  tilapia:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=900&q=80',
+  soup:'https://images.unsplash.com/photo-1547592180-85f173990554?w=900&q=80',
+  jollof2:'https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=900&q=80',
+  grillturkey:'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=900&q=80',
+  beef:'https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=900&q=80',
+  chicken:'https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=900&q=80',
+};
+
+// ════════════════════════════════════════
+//  PRODUCT CATALOG
+// ════════════════════════════════════════
+const P={
+  'signature-jollof':{
+    id:'signature-jollof',name:'Signature Jollof Rice',short:'Jollof Rice',
+    cat:'mains',price:24,rating:4.5,reviews:1247,badge:'FLAGSHIP',
+    desc:"Our Jollof isn't just a meal; it's an ancestral narrative. Slow-simmered over a smoky flame to capture the essence of Lagos street hearths, each grain is a testament to the balance of heat, spice, and soul.",
+    secret:"Infused with double-concentrated tomato reduction and aged scotch bonnet peppers.",
+    heats:[{l:'Lagos Breeze',s:'Mild'},{l:'Mainland Heat',s:'Medium'},{l:'Smoky Inferno',s:'Hot'}],
+    ings:[{e:'🌿',l:'Thyme Infused'},{e:'🌶',l:'Scotch Bonnet'},{e:'🪵',l:'Hard-Wood Smoke'}],
+    ups:['caramelized-dodo','suya-chicken','leaf-moinmoin','zobo-tea'],
+    img:I.jollof
+  },
+  'spicy-suya':{
+    id:'spicy-suya',name:'Spicy Suya',short:'Spicy Suya',cat:'proteins',price:18,rating:4.8,reviews:843,
+    badges:['SIGNATURE','HOT'],
+    desc:'Thinly sliced beef flank, marinated in our proprietary Kuli-Kuli spice blend and char-grilled over white oak. Served with cold-pressed red onions and fresh tomatoes.',
+    ings:[{e:'🥜',l:'Kuli-Kuli Blend'},{e:'🔥',l:'White Oak Smoke'},{e:'🧅',l:'Fresh Onions'}],
+    ups:['classic-jollof','fried-plantains','zobo-tea','puff-puff'],
+    img:I.suya
+  },
+  'grilled-turkey':{
+    id:'grilled-turkey',name:'Grilled Turkey',short:'Grilled Turkey',cat:'proteins',price:16,rating:4.6,reviews:521,
+    desc:'Jumbo turkey wings, dry-rubbed for 24 hours, then slow-fired until the skin achieves a crisp, smoky caramelization.',
+    ups:['classic-jollof','fried-plantains','moin-moin','zobo-tea'],
+    img:I.grillturkey
+  },
+  'stewed-turkey':{
+    id:'stewed-turkey',name:'Stewed Turkey',short:'Stewed Turkey',cat:'proteins',price:22,rating:4.7,reviews:389,
+    desc:'Slow-simmered turkey wings in a savory, spicy obe ata sauce with traditional Lagos spices. Rich. Deep. Unforgettable.',
+    ups:['classic-jollof','fried-plantains','steamed-gbegiri','zobo-tea'],
+    img:I.turkey
+  },
+  'peppered-beef':{
+    id:'peppered-beef',name:'Peppered Beef',short:'Peppered Beef',cat:'proteins',price:34,rating:4.9,reviews:612,
+    desc:'Chunky cuts of premium beef, slow-stewed in a fiery pepper base with layers of ede and iru.',
+    ups:['classic-jollof','fried-plantains','moin-moin','zobo-tea'],
+    img:I.beef
+  },
+  'peppered-chicken':{
+    id:'peppered-chicken',name:'Peppered Chicken',short:'Peppered Chicken',cat:'proteins',price:20,rating:4.5,reviews:278,
+    desc:'Crispy on the outside, tender within. Our house pepper sauce is bold, complex, and not for the timid.',
+    ups:['classic-jollof','fried-plantains','moin-moin','zobo-tea'],
+    img:I.chicken
+  },
+  'nkwobi':{
+    id:'nkwobi',name:'Nkwobi',short:'Nkwobi',cat:'proteins',price:15,rating:4.4,reviews:194,
+    desc:'Classic Igbo delicacy — cow foot in a rich, spiced palm oil sauce. Garnished with utazi leaves.',
+    ups:['zobo-tea','puff-puff'],
+    img:I.soup
+  },
+  'mackerel-soul':{
+    id:'mackerel-soul',name:'Mackerel Soul',short:'Mackerel Soul',cat:'soups',price:22,rating:4.7,reviews:332,
+    desc:'Wild-caught mackerel, poached in a rich reduction of roasted bell peppers, habaneros, and locust beans.',
+    ups:['classic-jollof','fried-plantains','zobo-tea','moin-moin'],
+    img:I.mackerel
+  },
+  'tilapia-feast':{
+    id:'tilapia-feast',name:'Tilapia Feast',short:'Tilapia Feast',cat:'soups',price:26,rating:4.8,reviews:447,
+    desc:'Whole tilapia marinated in ginger and garlic, pan-fried and draped in our signature heritage red stew.',
+    ups:['classic-jollof','steamed-gbegiri','zobo-tea','fried-plantains'],
+    img:I.tilapia
+  },
+  'smoky-turkey-stew':{
+    id:'smoky-turkey-stew',name:'Smoky Turkey Stew',short:'Smoky Turkey',cat:'soups',price:19,rating:4.6,reviews:255,
+    desc:'Shredded smoked turkey pieces simmered for six hours in a base of caramelized onions and aromatic Lagos spices.',
+    ups:['classic-jollof','moin-moin','zobo-tea','fried-plantains'],
+    img:I.soup
+  },
+  'okra-soup':{
+    id:'okra-soup',name:'Okra Soup',short:'Okra Soup',cat:'soups',price:18,rating:4.5,reviews:198,
+    desc:'Silky okra cooked with ede thickener and assorted proteins in a deep, aromatic broth. Served with swallow.',
+    ups:['classic-jollof','moin-moin','zobo-tea','puff-puff'],
+    img:I.soup
+  },
+  'classic-jollof':{id:'classic-jollof',name:'Classic Jollof',cat:'sides',price:8,desc:'Parboiled rice, tomato-base, smoky finish.',img:I.jollof2},
+  'fried-plantains':{id:'fried-plantains',name:'Fried Plantains',cat:'sides',price:6,desc:'Ripened to perfection, caramelized edges.',img:I.plantain},
+  'moin-moin':{id:'moin-moin',name:'Moin Moin',cat:'sides',price:7,desc:'Steamed honey bean cake with peppers.',img:I.jollof2},
+  'steamed-gbegiri':{id:'steamed-gbegiri',name:'Steamed Gbegiri',cat:'sides',price:5,desc:"Silky, savory bean soup traditional pairing.",img:I.soup},
+  'puff-puff':{id:'puff-puff',name:'Puff Puff Trio',cat:'snacks',price:8,desc:'Warm, sugared dough balls — light and addictive.',img:I.plantain},
+  'caramelized-dodo':{id:'caramelized-dodo',name:'Caramelized Dodo',cat:'sides',price:4,desc:'The essential sweet counterpoint to the heat.',img:I.plantain},
+  'suya-chicken':{id:'suya-chicken',name:'Suya-Spiced Chicken',cat:'proteins',price:9,desc:'Char-grilled with our house-made peanut crumble.',img:I.chicken},
+  'leaf-moinmoin':{id:'leaf-moinmoin',name:'Leaf-Wrapped Moin Moin',cat:'sides',price:6,desc:'Traditional steamed honey-bean pudding with smoked fish.',img:I.jollof2},
+  'zobo-tea':{id:'zobo-tea',name:'Hibiscus Zobo',cat:'drinks',price:5,desc:'Cold-pressed hibiscus with ginger and citrus cloves.',img:I.zobo},
+};
+
+const MENU={
+  proteins:{label:'The Hearth (Proteins)',sub:'Wood-fired & Seasoned',ids:['spicy-suya','grilled-turkey','stewed-turkey','peppered-beef','peppered-chicken','nkwobi']},
+  soups:{label:'Soups & Stews',sub:'Slow-Simmered Soul',ids:['mackerel-soul','tilapia-feast','smoky-turkey-stew','okra-soup']},
+  sides:{label:'The Accompaniments (Sides)',sub:'Essential Elements',ids:['classic-jollof','fried-plantains','moin-moin','steamed-gbegiri']},
+};
+
+// ════════════════════════════════════════
+//  CART ENGINE
+// ════════════════════════════════════════
+let cart=JSON.parse(localStorage.getItem('njc2025')||'[]');
+let promoOn=false;
+
+const PROMO_CODE='JOLLOF10';
+const PROMO_PCT=0.10;
+const TAX_RATE=0.088;
+
+/** Shipping from our Brooklyn, NY kitchen (per order). IDs must match server `DELIVERY_BY_ZONE`. */
+const DELIVERY_ZONES=[
+  {id:'brooklyn',label:'Brooklyn, NY',fee:15},
+  {id:'nyc_other',label:'Other NYC boroughs (Manhattan, Queens, Bronx, Staten Island)',fee:20},
+  {id:'ny_state',label:'New York State (outside NYC)',fee:35},
+  {id:'regional',label:'Neighboring states (NJ, CT, PA, MA, etc.)',fee:35},
+  {id:'us_wide',label:'Other U.S. states',fee:50},
+];
+let deliveryZone=(function(){try{return sessionStorage.getItem('njc-dz')||'brooklyn';}catch(_){return'brooklyn';}})();
+
+function deliveryFee(){
+  const z=DELIVERY_ZONES.find(x=>x.id===deliveryZone);
+  return z?z.fee:15;
+}
+function deliveryZoneLabel(){
+  const z=DELIVERY_ZONES.find(x=>x.id===deliveryZone);
+  return z?z.label:'Brooklyn, NY';
+}
+function onDeliveryZoneChange(sel){
+  deliveryZone=sel.value;
+  try{sessionStorage.setItem('njc-dz',deliveryZone);}catch(_){}
+  if(typeof CUR!=='undefined'&&CUR==='cart'&&typeof renderCartInner==='function')renderCartInner();
+}
+
+function saveCart(){localStorage.setItem('njc2025',JSON.stringify(cart));badge()}
+
+function cartAdd(id,qty=1,heat=null){
+  const prod=P[id];if(!prod)return;
+  const key=heat?`${id}|${heat}`:id;
+  const ex=cart.find(i=>i.key===key);
+  if(ex){ex.qty+=qty;}
+  else{cart.push({key,id,name:prod.name+(heat?` (${heat})`:''),price:prod.price,img:prod.img,qty});}
+  saveCart();toast(prod.name,heat);
+}
+
+function cartRemove(key){cart=cart.filter(i=>i.key!==key);saveCart();if(CUR==='cart')renderCartInner();}
+
+function cartQty(key,d){
+  const it=cart.find(i=>i.key===key);
+  if(it){it.qty=Math.max(1,it.qty+d);}
+  saveCart();if(CUR==='cart')renderCartInner();
+}
+
+function cartSub(){return cart.reduce((s,i)=>s+i.price*i.qty,0);}
+function cartCount(){return cart.reduce((s,i)=>s+i.qty,0);}
+
+function cartTotal(){
+  const sub=cartSub();
+  const dis=promoOn?sub*PROMO_PCT:0;
+  const d=deliveryFee();
+  return sub-dis+d+(sub*TAX_RATE);
+}
+
+function badge(){
+  const n=document.getElementById('nb');
+  const c=cartCount();
+  if(n){n.textContent=c;n.classList.toggle('hidden',c===0);n.classList.toggle('flex',c>0);}
+}
+
+// ════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════
+let _tt;
+function toast(name,heat){
+  const el=document.getElementById('toast');
+  document.getElementById('t-title').textContent=`${name} added!`;
+  document.getElementById('t-sub').textContent=heat?`Heat: ${heat}`:'View cart to checkout';
+  el.classList.add('show');
+  clearTimeout(_tt);
+  _tt=setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+// ════════════════════════════════════════
+//  ROUTER
+// ════════════════════════════════════════
+let CUR='home',CID=null;
+
+function go(page,id=null){
+  location.hash=id?`${page}/${id}`:page;
+}
+
+window.addEventListener('hashchange',route);
+window.addEventListener('load',route);
+
+function route(){
+  const raw=location.hash.replace('#','')||'home';
+  const [pg,id]=raw.split('/');
+  CUR=pg;CID=id||null;
+  const app=document.getElementById('app');
+  app.classList.add('fading');
+  setTimeout(()=>{
+    switch(pg){
+      case'home':app.innerHTML=HOME();break;
+      case'menu':app.innerHTML=MENUPG();break;
+      case'product':app.innerHTML=PRODUCT(id);break;
+      case'cart':app.innerHTML=CART();break;
+      case'story':app.innerHTML=STORY();break;
+      case'catering':app.innerHTML=CATERING();break;
+      case'success':app.innerHTML=SUCCESS();break;
+      default:app.innerHTML=HOME();
+    }
+    app.classList.remove('fading');
+    window.scrollTo({top:0,behavior:'instant'});
+    badge();
+    postRender(pg,id);
+  },150);
+}
+
+// ════════════════════════════════════════
+//  SHARED FOOTER
+// ════════════════════════════════════════
+function FOOTER(){
+  return`<footer class="bg-surface-container-low mt-0 py-16 px-6 md:px-12">
+  <div class="max-w-[1520px] mx-auto">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 mb-12">
+      <div>
+        <div class="text-lg font-black text-primary-container uppercase mb-1">Nigerian Jollof NYC</div>
+        <p class="text-on-surface-variant text-sm leading-relaxed mt-4 max-w-[260px]">Crafting cultural bridges through the art of the perfect simmer. Located in the heart of Manhattan.</p>
+        <div class="flex gap-4 mt-6">
+          <span class="ms material-symbols-outlined text-on-surface-variant hover:text-tertiary cursor-pointer transition-colors">share_reviews</span>
+          <span class="ms material-symbols-outlined text-on-surface-variant hover:text-tertiary cursor-pointer transition-colors">alternate_email</span>
+          <span class="ms material-symbols-outlined text-on-surface-variant hover:text-tertiary cursor-pointer transition-colors">map</span>
+        </div>
+      </div>
+      ${[
+        {h:'Explore',ls:['Menu','Catering','Reservations','Gift Cards']},
+        {h:'Company',ls:['Our Story','Careers','Press','Sustainability']},
+      ].map(c=>`<div>
+        <h4 class="text-primary-container font-black uppercase tracking-[.2em] text-xs mb-5">${c.h}</h4>
+        <ul class="space-y-3">${c.ls.map(l=>`<li><span class="text-on-surface-variant text-sm hover:text-tertiary transition-colors cursor-pointer">${l}</span></li>`).join('')}</ul>
+      </div>`).join('')}
+      <div>
+        <h4 class="text-primary-container font-black uppercase tracking-[.2em] text-xs mb-5">Stay Informed</h4>
+        <p class="text-on-surface-variant text-sm mb-4 leading-relaxed">Join the inner circle for secret menu drops and cultural events.</p>
+        <div class="flex gap-2">
+          <input type="email" placeholder="Email address" class="bg-surface-container rounded-xl flex-grow px-4 py-2.5 text-sm text-on-surface border-0 outline-none focus:ring-1 focus:ring-tertiary min-w-0"/>
+          <button class="bg-primary-container text-on-primary-container p-3 rounded-xl hover:scale-105 transition-transform flex-shrink-0"><span class="ms material-symbols-outlined text-base">send</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-on-surface-variant">
+      <p>© 2024 Nigerian Jollof NYC. The Modern Griot Experience</p>
+      <div class="flex flex-wrap gap-6 items-center justify-center">
+        ${['Privacy Policy','Terms of Service','Accessibility'].map(l=>`<span class="hover:text-tertiary cursor-pointer transition-colors">${l}</span>`).join('')}
+        <a href="/admin.html" class="hover:text-tertiary transition-colors">Staff</a>
+      </div>
+    </div>
+  </div>
+</footer>`;
+}
+
+// ════════════════════════════════════════
+//  HOME PAGE
+// ════════════════════════════════════════
+function HOME(){
+  return`
+<!-- HERO -->
+<section class="relative min-h-screen flex items-center overflow-hidden">
+  <div class="absolute inset-0">
+    <img src="${I.jollof}" alt="Jollof Rice" class="w-full h-full object-cover" style="filter:brightness(.45) saturate(1.4) contrast(1.05);" onerror="this.style.display='none'"/>
+    <div class="absolute inset-0 hero-grad"></div>
+  </div>
+  <div class="relative z-10 px-6 md:px-12 lg:px-20 max-w-[1520px] mx-auto w-full pt-24 pb-16">
+    <div class="max-w-2xl">
+      <div class="flex items-center gap-3 mb-7">
+        <div class="h-px w-10 bg-tertiary opacity-80"></div>
+        <span class="text-tertiary text-[10px] font-black tracking-[.35em] uppercase">A Modern Griot Experience</span>
+      </div>
+      <h1 class="hero-h1 font-black tracking-tighter leading-[.92] text-on-surface" style="font-size:clamp(4rem,9vw,7.5rem)">THE JOLLOF</h1>
+      <h1 class="hero-h1 font-black tracking-tighter leading-[.92] text-primary-container mb-8" style="font-size:clamp(4rem,9vw,7.5rem)">REVOLUTION</h1>
+      <p class="text-on-surface/65 text-lg font-light mb-10 max-w-[460px] leading-[1.65]">Elevating West African heritage through the lens of New York City's architectural precision and culinary soul.</p>
+      <div class="flex flex-wrap gap-4 items-center">
+        <button onclick="go('menu')" class="btn-cta text-on-primary-container px-8 py-4 rounded-xl font-bold text-base jg">Explore Menu</button>
+        <button onclick="go('story')" class="px-8 py-4 rounded-xl font-bold text-base border border-white/20 text-on-surface hover:border-white/40 hover:bg-white/5 transition-all">Our Story</button>
+      </div>
+    </div>
+  </div>
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-on-surface/25 z-10 animate-bounce" style="animation-duration:2.5s">
+    <span class="text-[9px] tracking-[.3em] uppercase font-bold">Scroll</span>
+    <div class="w-px h-8 bg-gradient-to-b from-white/20 to-transparent"></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="bg-primary-container py-3 overflow-hidden select-none cursor-default">
+  <div class="ticker-rail text-on-primary-container/85 font-black text-[11px] tracking-[.2em] uppercase">
+    ${Array(2).fill(['🔥 Party Jollof','✦ Smoky Suya','✦ Pepper Soup','✦ Nkwobi','✦ Fried Plantains','✦ Zobo Hibiscus','✦ Moin Moin','✦ Nationwide Delivery','✦ Fresh Daily','✦ Grilled Turkey','✦ Mackerel Soul'].join('   &nbsp;&nbsp;   ')).join('   &nbsp;&nbsp;   ')}
+  </div>
+</div>
+
+<!-- CRAVE COLLECTIONS -->
+<section class="py-20 px-6 md:px-12 max-w-[1520px] mx-auto">
+  <div class="flex flex-col md:flex-row md:justify-between md:items-end mb-10 gap-4">
+    <div>
+      <h2 class="text-4xl md:text-5xl font-black tracking-tighter text-on-surface uppercase">Crave Collections</h2>
+      <div class="h-[3px] w-10 bg-primary-container mt-3 rounded-full"></div>
+      <p class="text-on-surface-variant mt-4 max-w-md leading-relaxed text-sm">Curated selections from the smoky depths of our firewood kitchens to the vibrant pulse of Lagos street markets.</p>
+    </div>
+    <button onclick="go('menu')" class="flex items-center gap-2 text-tertiary font-bold text-sm hover:gap-3 transition-all flex-shrink-0">View Full Menu <span class="ms material-symbols-outlined text-lg">arrow_forward</span></button>
+  </div>
+
+  <!-- Top Feature Row -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+    <!-- Jollof Hero Card -->
+    <div class="fc relative bg-surface-container-low rounded-2xl overflow-hidden h-72 md:h-80" onclick="go('product','signature-jollof')">
+      <img src="${I.jollof}" class="fci absolute inset-0 w-full h-full object-cover" style="filter:brightness(.55) saturate(1.3);" onerror="this.style.display='none'"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 p-7">
+        <p class="text-on-surface/50 text-[10px] font-black tracking-[.3em] uppercase mb-2">Signature Dish</p>
+        <h3 class="text-2xl md:text-3xl font-black text-on-surface tracking-tighter mb-2">Signature Jollof Rice</h3>
+        <p class="text-on-surface/60 text-sm mb-5 max-w-sm leading-relaxed">Infused with a secret blend of scotch bonnets and wood-fire essence. The heart of our kitchen.</p>
+        <button onclick="event.stopPropagation();go('product','signature-jollof')" class="bg-white/10 backdrop-blur-sm text-on-surface px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-white/20 transition-colors border border-white/10">Select Options</button>
+      </div>
+    </div>
+    <!-- Suya Card -->
+    <div class="fc relative bg-surface-container-low rounded-2xl overflow-hidden h-72 md:h-80" onclick="go('product','spicy-suya')">
+      <img src="${I.suya}" class="fci absolute inset-0 w-full h-full object-cover" style="filter:brightness(.5) saturate(1.4);"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent"></div>
+      <div class="absolute top-5 left-5 flex gap-2">
+        <span class="badge-sig text-on-primary-container text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wide">Signature</span>
+        <span class="badge-hot text-white text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wide">Hot</span>
+      </div>
+      <div class="absolute bottom-0 right-0 p-7 text-right">
+        <p class="text-on-surface/50 text-[10px] font-black tracking-[.3em] uppercase mb-2">Hausa-Inspired</p>
+        <h3 class="text-2xl md:text-3xl font-black text-on-surface tracking-tighter mb-2">Suya Grill</h3>
+        <p class="text-on-surface/60 text-sm mb-5">The most beloved spiced street meat — now elevated.</p>
+        <button onclick="event.stopPropagation();go('product','spicy-suya')" class="inline-flex items-center gap-2 bg-tertiary text-on-tertiary px-5 py-2.5 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity">
+          <span class="ms material-symbols-outlined text-sm ms-fill">star</span> From $18
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <!-- Sides List -->
+    <div class="bg-surface-container-low rounded-2xl p-7">
+      <h3 class="text-xl font-black text-on-surface tracking-tight mb-5">Golden Sides</h3>
+      <div class="mb-6 overflow-hidden rounded-xl h-36">
+        <img src="${I.plantain}" class="fci w-full h-full object-cover" style="filter:saturate(1.3) brightness(.9);"/>
+      </div>
+      <div class="divide-y divide-white/5">
+        ${[['Fried Plantain (Dodo)','fried-plantains',9],['Moin Moin Elegance','moin-moin',12],['Puff Puff Trio','puff-puff',8]].map(([n,id,p])=>`
+        <div class="flex justify-between items-center py-4 cursor-pointer group" onclick="go('product','${id}')">
+          <span class="font-semibold text-on-surface text-sm group-hover:text-tertiary transition-colors">${n}</span>
+          <span class="text-tertiary font-black">$${p}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+    <!-- Chef's Table Red Card -->
+    <div class="fc bg-primary-container rounded-2xl p-7 flex flex-col justify-between relative overflow-hidden" onclick="go('story')">
+      <div class="absolute -right-6 -bottom-6 w-52 h-52 bg-black/15 rounded-full pointer-events-none"></div>
+      <div class="absolute -right-14 -top-14 w-72 h-72 bg-white/5 rounded-full pointer-events-none"></div>
+      <div class="relative z-10">
+        <p class="text-on-primary-container/55 text-[10px] font-black tracking-[.3em] uppercase mb-4">Exclusive</p>
+        <h3 class="text-3xl md:text-4xl font-black text-on-primary-container tracking-tighter leading-[.95] mb-4">THE CHEF'S<br>TABLE<br>EXPERIENCE</h3>
+        <p class="text-on-primary-container/75 text-sm leading-relaxed mb-7 max-w-xs">An 8-course journey through the West African diaspora. Reservations only.</p>
+        <button onclick="event.stopPropagation()" class="bg-on-primary-container text-primary-container px-7 py-3 rounded-xl font-black text-sm hover:opacity-90 transition-opacity">Book Seat</button>
+      </div>
+      <div class="relative z-10 mt-6 flex justify-end">
+        <div class="w-44 h-32 rounded-xl overflow-hidden">
+          <img src="${I.soup}" class="fci w-full h-full object-cover" style="filter:brightness(.8);" onerror="this.style.display='none'"/>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="py-20 px-6 md:px-12 max-w-[1520px] mx-auto">
+  <div class="text-center mb-16">
+    <div class="h-px w-14 bg-tertiary/40 mx-auto mb-6"></div>
+    <p class="text-tertiary text-[10px] font-black tracking-[.4em] uppercase mb-5">Voices of the Diaspora</p>
+    <p class="text-xl md:text-2xl text-on-surface/55 font-light italic max-w-lg mx-auto leading-relaxed">"Not just a meal, but a homecoming in every grain."</p>
+    <div class="h-px w-14 bg-tertiary/40 mx-auto mt-6"></div>
+  </div>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    ${[
+      {q:"The smoke profile in the Jollof is hauntingly accurate. It transports me straight to my grandmother's kitchen in Lagos. The NYC skyline view just adds a surreal, modern layer to it.",n:'Ayo Balogun',r:'Food Critic, NY Times',i:'AB'},
+      {q:"Finally, a place that doesn't dilute the heat. The Scotch Bonnet levels are unapologetic and the Suya is a stroke of genius. Truly the most premium Jollof experience in the world.",n:'Emeka Okafor',r:'Founder, Lagos Tech Hub',i:'EO'},
+      {q:"The atmosphere is electric. It feels like an art gallery where the medium is spice and fire. The cocktail menu with the hibiscus infusion is a game changer for Nigerian dining.",n:'Jordan Smith',r:'Interior Architect',i:'JS'},
+    ].map(t=>`
+    <div class="bg-surface-container-low rounded-2xl p-8 relative overflow-hidden group hover:bg-surface-container transition-colors">
+      <span class="absolute top-5 left-7 text-primary-container text-[80px] font-black leading-none opacity-20 select-none pointer-events-none">"</span>
+      <div class="flex mb-5">
+        ${Array(5).fill(0).map((_,i)=>`<span class="ms material-symbols-outlined text-tertiary text-[16px] ms-fill">star</span>`).join('')}
+      </div>
+      <p class="text-on-surface-variant text-sm leading-[1.8] italic mb-8 relative z-10">"${t.q}"</p>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-primary-container/20 border border-primary-container/25 flex items-center justify-center text-primary text-xs font-black flex-shrink-0">${t.i}</div>
+        <div>
+          <p class="font-bold text-on-surface text-sm">${t.n}</p>
+          <p class="text-on-surface-variant text-xs mt-0.5">${t.r}</p>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>
+</section>
+
+${FOOTER()}`;
+}
+
+// ════════════════════════════════════════
+//  MENU PAGE
+// ════════════════════════════════════════
+function MENUPG(){
+  const proteinGrid=(ids,featured=false)=>{
+    if(featured){
+      const [a,b,...rest]=ids;
+      const pa=P[a],pb=P[b];
+      return`
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <!-- Featured -->
+        <div class="fc bg-surface-container-low rounded-2xl overflow-hidden cursor-pointer flex flex-col md:flex-row" onclick="go('product','${a}')">
+          <div class="md:w-52 h-52 md:h-auto overflow-hidden flex-shrink-0">
+            <img src="${pa.img}" class="fci w-full h-full object-cover" style="filter:saturate(1.3) brightness(.88);"/>
+          </div>
+          <div class="p-6 flex flex-col justify-between">
+            <div>
+              ${pa.badges?`<div class="flex gap-2 mb-3">${pa.badges.map(b=>`<span class="${b==='HOT'?'badge-hot text-white':'badge-sig text-on-primary-container'} text-[10px] font-black px-3 py-1 rounded-full uppercase">${b}</span>`).join('')}</div>`:''}
+              <h3 class="text-xl font-black text-on-surface tracking-tight mb-2">${pa.name}</h3>
+              <p class="text-on-surface-variant text-sm leading-relaxed">${pa.desc}</p>
+            </div>
+            <div class="flex items-center justify-between mt-5">
+              <span class="text-tertiary text-2xl font-black">$${pa.price}</span>
+              <button onclick="event.stopPropagation();cartAdd('${a}')" class="btn-cta text-on-primary-container px-5 py-2.5 rounded-xl font-bold text-sm">Add to Plate</button>
+            </div>
+          </div>
+        </div>
+        <!-- Secondary -->
+        <div class="fc bg-surface-container-low rounded-2xl overflow-hidden cursor-pointer" onclick="go('product','${b}')">
+          <div class="h-44 overflow-hidden">
+            <img src="${pb.img}" class="fci w-full h-full object-cover" style="filter:saturate(1.2) brightness(.85);"/>
+          </div>
+          <div class="p-5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-lg font-black text-on-surface tracking-tight">${pb.name}</h3>
+                <p class="text-on-surface-variant text-xs mt-1 leading-relaxed">${pb.desc}</p>
+              </div>
+              <span class="text-tertiary text-xl font-black flex-shrink-0 ml-2">$${pb.price}</span>
+            </div>
+            <button onclick="event.stopPropagation();cartAdd('${b}')" class="mt-4 text-tertiary font-bold text-xs flex items-center gap-1 hover:gap-2 transition-all uppercase tracking-wide">ADD TO PLATE <span class="ms material-symbols-outlined text-sm">arrow_forward</span></button>
+          </div>
+        </div>
+      </div>
+      ${rest.length?`<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">${rest.map(id=>smallCard(id)).join('')}</div>`:''}`;
+    }
+    return`<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">${ids.map(id=>smallCard(id)).join('')}</div>`;
+  };
+
+  const smallCard=id=>{
+    const p=P[id];if(!p)return'';
+    return`<div class="fc bg-surface-container-low rounded-2xl overflow-hidden cursor-pointer" onclick="go('product','${id}')">
+      <div class="h-36 overflow-hidden">
+        <img src="${p.img}" class="fci w-full h-full object-cover" style="filter:saturate(1.2) brightness(.85);" onerror="this.style.background='#201f1f'"/>
+      </div>
+      <div class="p-4">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <h3 class="text-sm font-black text-on-surface tracking-tight leading-tight">${p.name}</h3>
+          <span class="text-tertiary font-black text-sm flex-shrink-0">$${p.price}</span>
+        </div>
+        <button onclick="event.stopPropagation();cartAdd('${id}')" class="mt-2 flex items-center gap-1 text-primary text-xs font-bold hover:gap-2 transition-all">
+          <span class="ms material-symbols-outlined text-sm">add</span> Add
+        </button>
+      </div>
+    </div>`;
+  };
+
+  const soupGrid=ids=>`<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    ${ids.map(id=>{
+      const p=P[id];if(!p)return'';
+      return`<div class="fc bg-surface-container-low rounded-2xl overflow-hidden cursor-pointer" onclick="go('product','${id}')">
+        <div class="h-52 overflow-hidden">
+          <img src="${p.img}" class="fci w-full h-full object-cover" style="filter:saturate(1.3) brightness(.82);"/>
+        </div>
+        <div class="p-5">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <h3 class="text-lg font-black text-on-surface tracking-tight">${p.name}</h3>
+            <span class="text-tertiary text-lg font-black flex-shrink-0">$${p.price}</span>
+          </div>
+          <p class="text-on-surface-variant text-sm leading-relaxed mb-4">${p.desc}</p>
+          <button onclick="event.stopPropagation();cartAdd('${id}')" class="text-primary text-xs font-bold uppercase tracking-wider flex items-center gap-1 hover:gap-2 transition-all">ADD TO PLATE <span class="ms material-symbols-outlined text-sm">arrow_forward</span></button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  const sidesGrid=ids=>`<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    ${ids.map(id=>{
+      const p=P[id];if(!p)return'';
+      return`<div class="fc bg-surface-container-low rounded-2xl p-5 cursor-pointer" onclick="cartAdd('${id}')">
+        <h3 class="font-black text-on-surface text-base mb-1 tracking-tight">${p.name}</h3>
+        <p class="text-on-surface-variant text-xs leading-relaxed mb-4">${p.desc}</p>
+        <div class="flex items-center justify-between">
+          <span class="text-tertiary font-black text-lg">$${p.price}</span>
+          <button onclick="event.stopPropagation();cartAdd('${id}')" class="w-8 h-8 bg-primary-container text-on-primary-container rounded-lg flex items-center justify-center hover:scale-110 transition-transform">
+            <span class="ms material-symbols-outlined text-sm">add</span>
+          </button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  return`
+<div class="pt-20 pb-24 max-w-[1520px] mx-auto px-6 md:px-12">
+  <!-- Page Header -->
+  <div class="relative pt-12 mb-20">
+    <div class="absolute top-8 right-0 text-[120px] font-black text-primary-container leading-none opacity-[.04] pointer-events-none select-none" aria-hidden="true">🌶</div>
+    <p class="text-tertiary text-[10px] font-black tracking-[.35em] uppercase mb-3">The Modern Griot Experience</p>
+    <h1 class="font-black tracking-tighter leading-[.9] text-on-surface" style="font-size:clamp(2.5rem,7vw,5.5rem)">THE LUNCHEON</h1>
+    <h1 class="font-black tracking-tighter leading-[.9] text-primary-container mb-7" style="font-size:clamp(2.5rem,7vw,5.5rem)">COLLECTION.</h1>
+    <p class="text-on-surface-variant max-w-md leading-relaxed text-sm">A curation of West African soul, charcoal-fired and slow-simmered for the New York concrete. Every dish is a story of lineage and heat.</p>
+  </div>
+
+  <!-- Proteins -->
+  <section class="mb-20">
+    <div class="flex items-end justify-between mb-8">
+      <h2 class="text-2xl md:text-3xl font-black tracking-tight text-on-surface">${MENU.proteins.label}</h2>
+      <p class="text-on-surface-variant text-sm font-semibold hidden md:block">${MENU.proteins.sub}</p>
+    </div>
+    ${proteinGrid(MENU.proteins.ids,true)}
+  </section>
+
+  <div class="section-rule my-20"></div>
+
+  <!-- Soups -->
+  <section class="mb-20">
+    <div class="flex items-end justify-between mb-8">
+      <h2 class="text-2xl md:text-3xl font-black tracking-tight text-on-surface">${MENU.soups.label}</h2>
+      <p class="text-on-surface-variant text-sm font-semibold hidden md:block">${MENU.soups.sub}</p>
+    </div>
+    ${soupGrid(MENU.soups.ids)}
+  </section>
+
+  <div class="section-rule my-20"></div>
+
+  <!-- Sides -->
+  <section>
+    <div class="flex items-end justify-between mb-8">
+      <h2 class="text-2xl md:text-3xl font-black tracking-tight text-on-surface">${MENU.sides.label}</h2>
+      <p class="text-on-surface-variant text-sm font-semibold hidden md:block">${MENU.sides.sub}</p>
+    </div>
+    ${sidesGrid(MENU.sides.ids)}
+  </section>
+</div>
+${FOOTER()}`;
+}
+
+// ════════════════════════════════════════
+//  PRODUCT DETAIL PAGE
+// ════════════════════════════════════════
+let _qty=1,_heat='Mainland Heat';
+
+function PRODUCT(id){
+  const p=P[id]||P['signature-jollof'];
+  const hasH=p.heats&&p.heats.length;
+  const stars=p.rating||4.5;
+
+  const starsHTML=Array(5).fill(0).map((_,i)=>{
+    const full=i<Math.floor(stars);
+    return`<span class="ms material-symbols-outlined text-tertiary text-[18px] ${full?'ms-fill':''}">star</span>`;
+  }).join('');
+
+  const upsellHTML=(p.ups||['fried-plantains','zobo-tea','puff-puff','moin-moin']).map(uid=>{
+    const u=P[uid];if(!u)return'';
+    return`<div class="fc bg-surface-container-low rounded-2xl overflow-hidden cursor-pointer" onclick="cartAdd('${uid}')">
+      <div class="relative h-36 overflow-hidden">
+        <img src="${u.img}" class="fci w-full h-full object-cover" style="filter:saturate(1.2) brightness(.85);"/>
+        <div class="absolute top-3 right-3 bg-tertiary text-on-tertiary text-xs font-black px-2.5 py-1 rounded-lg">+$${u.price}</div>
+      </div>
+      <div class="p-4">
+        <h3 class="font-black text-on-surface text-sm leading-tight mb-1">${u.name}</h3>
+        <p class="text-on-surface-variant text-xs leading-relaxed mb-3">${u.desc}</p>
+        <button onclick="event.stopPropagation();cartAdd('${uid}')" class="w-full bg-surface-container-highest text-on-surface py-2 rounded-xl font-bold text-xs hover:bg-primary-container hover:text-on-primary-container transition-colors flex items-center justify-center gap-1">
+          <span class="ms material-symbols-outlined text-sm">add</span> Add to Plate
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return`
+<div class="pt-20 pb-48 max-w-[1520px] mx-auto px-6 md:px-12">
+  <!-- Breadcrumb -->
+  <div class="pt-10 mb-10 flex items-center gap-2 text-xs text-on-surface-variant">
+    <button onclick="go('home')" class="hover:text-tertiary transition-colors">Home</button>
+    <span class="ms material-symbols-outlined text-[14px]">chevron_right</span>
+    <button onclick="go('menu')" class="hover:text-tertiary transition-colors">Menu</button>
+    <span class="ms material-symbols-outlined text-[14px]">chevron_right</span>
+    <span class="text-on-surface font-semibold">${p.name}</span>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
+    <!-- LEFT: Image -->
+    <div class="relative">
+      <div class="rounded-3xl overflow-hidden aspect-square bg-surface-container-low">
+        <img src="${p.img}" alt="${p.name}" class="fci w-full h-full object-cover" style="filter:saturate(1.3) brightness(.95);" onerror="this.style.background='#1c1b1b'"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent rounded-3xl pointer-events-none"></div>
+      </div>
+      ${p.secret?`
+      <div class="absolute bottom-5 left-4 right-4 md:-right-6 bg-surface-container-highest/92 backdrop-blur-xl rounded-2xl p-5 shadow-2xl border border-white/8">
+        <p class="text-tertiary text-[10px] font-black tracking-[.25em] uppercase mb-2">Chef's Secret</p>
+        <p class="text-on-surface-variant text-sm leading-relaxed">${p.secret}</p>
+      </div>`:''}
+    </div>
+
+    <!-- RIGHT: Details -->
+    <div class="pt-2">
+      ${p.badge?`<p class="text-tertiary text-[10px] font-black tracking-[.3em] uppercase mb-4">The Flagship Dish</p>`:''}
+      <h1 class="text-4xl md:text-5xl font-black tracking-tighter text-on-surface leading-tight mb-5">${p.name}</h1>
+
+      ${p.rating?`
+      <div class="flex items-center gap-3 mb-4">
+        <div class="flex items-center">${starsHTML}</div>
+        <span class="text-on-surface-variant text-sm">${(p.reviews||0).toLocaleString()}+ Reviews</span>
+      </div>`:''}
+
+      ${p.badge?`<p class="text-on-surface/50 text-base italic mb-6">"The Modern Griot's Craft"</p>`:''}
+      ${p.badges?`<div class="flex gap-2 mb-6">${p.badges.map(b=>`<span class="${b==='HOT'?'badge-hot text-white':'badge-sig text-on-primary-container'} text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-wide">${b}</span>`).join('')}</div>`:''}
+
+      <p class="text-on-surface-variant leading-[1.75] mb-8 text-[15px]">${p.desc}</p>
+
+      <!-- Heat Selector -->
+      ${hasH?`
+      <div class="bg-surface-container-low rounded-2xl p-5 mb-6">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="ms material-symbols-outlined text-primary-container text-xl">local_fire_department</span>
+          <span class="font-bold text-on-surface text-sm">Select Your Heat Level</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3" id="heat-wrap">
+          ${p.heats.map((h,i)=>`
+          <button type="button" class="heat-btn rounded-xl py-3 px-2 text-center${i===1?' on':''}"
+            onclick="setHeat(this,'${h.l}')" data-heat="${h.l}">
+            <div class="font-bold text-xs tracking-wide uppercase leading-tight">${h.l}</div>
+            <div class="text-[10px] opacity-60 mt-1">${h.s}</div>
+          </button>`).join('')}
+        </div>
+      </div>`:''}
+
+      <!-- Ingredient Tags -->
+      ${p.ings?`
+      <div class="flex gap-6 mb-8">
+        ${p.ings.map(g=>`
+        <div class="text-center">
+          <div class="text-2xl mb-2">${g.e}</div>
+          <div class="text-on-surface-variant text-[10px] font-bold tracking-widest uppercase leading-tight">${g.l}</div>
+        </div>`).join('')}
+      </div>`:''}
+
+      <!-- Desktop Add to Cart -->
+      <div class="hidden lg:flex items-center gap-4 mt-2">
+        <div class="qty-ctrl">
+          <button onclick="setQty(-1)" id="qd">−</button>
+          <span class="qty-num" id="qn">1</span>
+          <button onclick="setQty(1)">+</button>
+        </div>
+        <button onclick="doAdd('${id}')" class="btn-cta text-on-primary-container px-8 py-4 rounded-xl font-black text-[15px] flex-grow flex items-center justify-center gap-3 jg">
+          <span class="ms material-symbols-outlined text-[20px]">shopping_bag</span>
+          ADD TO CART — $<span id="tp">${p.price}.00</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Make It a Feast -->
+  <div class="mt-20">
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h2 class="text-2xl md:text-3xl font-black tracking-tight text-on-surface">Make it a Feast</h2>
+        <p class="text-on-surface-variant text-sm mt-1">Curated pairings to elevate your ${p.short||p.name} experience.</p>
+      </div>
+      <button onclick="go('menu')" class="text-tertiary font-bold text-sm flex items-center gap-1 hover:gap-2 transition-all">View All <span class="ms material-symbols-outlined text-base">arrow_forward</span></button>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">${upsellHTML}</div>
+  </div>
+</div>
+
+<!-- STICKY BAR (mobile & all screens) -->
+<div class="sticky-add bg-surface-container-low lg:hidden">
+  <div class="flex items-center gap-3 px-5 py-4 max-w-[1520px] mx-auto">
+    <div class="min-w-0 flex-shrink">
+      <p class="font-black text-on-surface text-sm leading-tight truncate">${p.short||p.name}</p>
+      <p class="text-on-surface-variant text-xs mt-0.5 truncate" id="sh-label">${hasH?'Medium Heat · Single Serving':'Single Serving'}</p>
+    </div>
+    <div class="flex-grow"></div>
+    <div class="qty-ctrl flex-shrink-0">
+      <button onclick="setQty(-1)">−</button>
+      <span class="qty-num" id="qnm">1</span>
+      <button onclick="setQty(1)">+</button>
+    </div>
+    <div class="text-right flex-shrink-0">
+      <p class="text-tertiary text-[10px] font-black uppercase tracking-wide">Total</p>
+      <p class="text-on-surface font-black">$<span id="tpm">${p.price}.00</span></p>
+    </div>
+    <button onclick="doAdd('${id}')" class="btn-cta text-on-primary-container px-5 py-3 rounded-xl font-black text-sm flex items-center gap-2 flex-shrink-0 jg">
+      <span class="ms material-symbols-outlined text-[18px]">shopping_bag</span> ADD
+    </button>
+  </div>
+</div>
+
+${FOOTER()}`;
+}
+
+// ════════════════════════════════════════
+//  CART PAGE
+// ════════════════════════════════════════
+function CART(){
+  return`<div id="ci">${cartHTML()}</div>`;
+}
+
+function cartHTML(){
+  if(cart.length===0){
+    return`
+    <div class="pt-24 min-h-screen flex flex-col items-center justify-center text-center px-6 pb-24">
+      <div class="text-7xl mb-7">🍲</div>
+      <h2 class="text-4xl font-black tracking-tighter text-on-surface mb-4">Your feast awaits</h2>
+      <p class="text-on-surface-variant mb-10 max-w-sm leading-relaxed">Your cart is empty. Explore our menu and add some dishes to get started.</p>
+      <button onclick="go('menu')" class="btn-cta text-on-primary-container px-10 py-4 rounded-xl font-bold text-base jg">Browse the Menu</button>
+    </div>
+    ${FOOTER()}`;
+  }
+
+  const sub=cartSub();
+  const dis=promoOn?sub*PROMO_PCT:0;
+  const dFee=deliveryFee();
+  const tax=sub*TAX_RATE;
+  const total=sub-dis+dFee+tax;
+
+  return`
+  <main class="pt-24 pb-20 px-6 md:px-12 max-w-7xl mx-auto">
+    <header class="pt-8 mb-12">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="text-tertiary font-black tracking-[.25em] text-[10px] uppercase">Your Selection</span>
+        <div class="h-px w-12 bg-tertiary opacity-60"></div>
+      </div>
+      <h1 class="text-5xl md:text-6xl font-black tracking-tighter text-on-surface">Review Your Feast</h1>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <!-- Items Column -->
+      <div class="lg:col-span-8 space-y-4">
+        ${cart.map(item=>`
+        <div class="bg-surface-container-low rounded-2xl overflow-hidden group hover:bg-surface-container transition-colors">
+          <div class="flex flex-col sm:flex-row gap-5 p-5 items-start">
+            <div class="w-full sm:w-32 md:w-36 h-28 rounded-xl overflow-hidden flex-shrink-0 bg-surface-container">
+              <img src="${item.img}" class="fci w-full h-full object-cover" onerror="this.parentElement.style.background='#353535'"/>
+            </div>
+            <div class="flex-grow min-w-0">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 class="text-lg font-black text-on-surface leading-tight">${item.name}</h3>
+                  <p class="text-on-surface-variant text-xs mt-1">${item.price.toFixed(2)} each</p>
+                </div>
+                <span class="text-tertiary font-black text-lg flex-shrink-0">$${(item.price*item.qty).toFixed(2)}</span>
+              </div>
+              <div class="flex items-center justify-between mt-5 flex-wrap gap-3">
+                <div class="qty-ctrl">
+                  <button onclick="cQty('${item.key}',-1)">−</button>
+                  <span class="qty-num">${item.qty}</span>
+                  <button onclick="cQty('${item.key}',1)">+</button>
+                </div>
+                <button onclick="cRemove('${item.key}')" class="text-on-surface-variant hover:text-error transition-colors flex items-center gap-2 text-xs font-black uppercase tracking-widest">
+                  <span class="ms material-symbols-outlined text-sm">delete</span> Remove
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>`).join('')}
+
+        <!-- Upsells -->
+        <section class="mt-12">
+          <h2 class="text-xl font-black mb-6 flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-tertiary/15 text-tertiary flex items-center justify-center flex-shrink-0">
+              <span class="ms material-symbols-outlined text-[18px]">restaurant</span>
+            </span>
+            Complete Your Meal
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${['caramelized-dodo','zobo-tea'].map(id=>{
+              const p=P[id];if(!p)return'';
+              return`<div class="bg-surface-container-highest/30 p-4 rounded-2xl flex items-center gap-4">
+                <div class="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 bg-surface-container">
+                  <img src="${p.img}" class="fci w-full h-full object-cover"/>
+                </div>
+                <div class="flex-grow">
+                  <h4 class="font-black text-on-surface text-sm">${p.name}</h4>
+                  <p class="text-tertiary text-sm font-bold mt-0.5">$${p.price}.00</p>
+                </div>
+                <button onclick="cartAdd('${id}')" class="bg-primary-container text-on-primary-container p-2.5 rounded-xl hover:scale-110 transition-transform flex-shrink-0">
+                  <span class="ms material-symbols-outlined">add</span>
+                </button>
+              </div>`;
+            }).join('')}
+          </div>
+        </section>
+      </div>
+
+      <!-- Order Summary -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-24">
+        <div class="bg-surface-container-low p-7 rounded-2xl border-t-4 border-primary jg">
+          <h2 class="text-2xl font-black uppercase tracking-tight text-on-surface mb-7">Order Summary</h2>
+          <div class="space-y-4 mb-7">
+            <div class="flex justify-between text-sm">
+              <span class="text-on-surface-variant">Subtotal (${cartCount()} item${cartCount()!==1?'s':''})</span>
+              <span class="font-semibold text-on-surface">$${sub.toFixed(2)}</span>
+            </div>
+            ${dis>0?`<div class="flex justify-between text-sm text-tertiary">
+              <span class="font-bold">JOLLOF10 Discount</span>
+              <span class="font-bold">−$${dis.toFixed(2)}</span>
+            </div>`:''}
+            <div class="flex justify-between text-sm">
+              <span class="text-on-surface-variant">Delivery <span class="text-on-surface-variant font-normal">(${deliveryZoneLabel()})</span></span>
+              <span class="font-semibold text-on-surface">$${dFee.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-on-surface-variant">Estimated Tax</span>
+              <span class="font-semibold text-on-surface">$${tax.toFixed(2)}</span>
+            </div>
+            <div class="pt-5 border-t border-white/8">
+              <div class="flex justify-between items-baseline">
+                <span class="text-xl font-black text-on-surface">Total</span>
+                <span class="text-2xl font-black text-primary">$${total.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Promo -->
+          <div class="mb-7 p-4 bg-surface-container-highest/25 rounded-2xl">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="ms material-symbols-outlined text-tertiary text-[16px]">local_offer</span>
+              <span class="text-[10px] font-black uppercase tracking-[.2em] text-on-surface-variant">Promo Code</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="pi" type="text" placeholder="${promoOn?'JOLLOF10':'Try JOLLOF10'}" ${promoOn?'disabled':''} class="bg-surface-container-highest rounded-xl flex-grow px-4 py-2.5 text-on-surface text-sm border-0 outline-none focus:ring-1 focus:ring-tertiary min-w-0"/>
+              <button onclick="applyPromo()" class="bg-surface-container-highest text-tertiary px-4 py-2.5 rounded-xl font-black text-xs uppercase hover:bg-surface-container transition-colors flex-shrink-0 ${promoOn?'opacity-50 cursor-not-allowed':''}">${promoOn?'✓':'Apply'}</button>
+            </div>
+            ${promoOn?`<p class="text-tertiary text-xs mt-2 font-bold">✓ 10% discount applied!</p>`:''}
+            <p id="pe" class="text-error text-xs mt-2 hidden">Invalid promo code. Try JOLLOF10!</p>
+          </div>
+
+          <!-- Delivery details (sent to kitchen / admin) -->
+          <div class="mb-7 space-y-3">
+            <p class="text-[10px] font-black uppercase tracking-[.2em] text-on-surface-variant">Shipping &amp; delivery</p>
+            <p class="text-xs text-on-surface-variant leading-relaxed">We prepare every order in <strong class="text-on-surface">Brooklyn, New York</strong>. Choose where we are delivering — fee is per order.</p>
+            <label class="sr-only" for="cx-zone">Delivery zone</label>
+            <select id="cx-zone" onchange="onDeliveryZoneChange(this)" class="bg-surface-container-highest rounded-xl w-full px-4 py-2.5 text-on-surface text-sm border-0 outline-none focus:ring-1 focus:ring-tertiary cursor-pointer">
+              ${DELIVERY_ZONES.map(z=>`<option value="${z.id}"${z.id===deliveryZone?' selected':''}>${z.label} — $${z.fee.toFixed(2)}</option>`).join('')}
+            </select>
+            <p class="text-[10px] font-black uppercase tracking-[.2em] text-on-surface-variant">Contact &amp; address</p>
+            <input id="cx-name" type="text" autocomplete="name" placeholder="Full name *" class="bg-surface-container-highest rounded-xl w-full px-4 py-2.5 text-on-surface text-sm border-0 outline-none focus:ring-1 focus:ring-tertiary"/>
+            <input id="cx-email" type="email" autocomplete="email" placeholder="Email *" class="bg-surface-container-highest rounded-xl w-full px-4 py-2.5 text-on-surface text-sm border-0 outline-none focus:ring-1 focus:ring-tertiary"/>
+            <input id="cx-phone" type="tel" autocomplete="tel" placeholder="Phone" class="bg-surface-container-highest rounded-xl w-full px-4 py-2.5 text-on-surface text-sm border-0 outline-none focus:ring-1 focus:ring-tertiary"/>
+            <input id="cx-address" type="text" autocomplete="street-address" placeholder="Delivery address *" class="bg-surface-container-highest rounded-xl w-full px-4 py-2.5 text-on-surface text-sm border-0 outline-none focus:ring-1 focus:ring-tertiary"/>
+            <input id="cx-notes" type="text" placeholder="Notes for the kitchen (optional)" class="bg-surface-container-highest rounded-xl w-full px-4 py-2.5 text-on-surface text-sm border-0 outline-none focus:ring-1 focus:ring-tertiary"/>
+            <p id="cx-err" class="text-error text-xs hidden"></p>
+          </div>
+
+          <!-- CTA -->
+          <button type="button" id="cx-btn" onclick="checkout()" class="w-full btn-cta text-on-primary-container py-4 rounded-xl font-black text-base flex items-center justify-center gap-3 jg">
+            Place order <span class="ms material-symbols-outlined">arrow_forward</span>
+          </button>
+          <p class="text-center text-[11px] text-on-surface-variant mt-5 leading-relaxed">By proceeding, you agree to our Terms of Service and acknowledge our Privacy Policy.</p>
+        </div>
+
+        <!-- Guarantee -->
+        <div class="mt-5 p-5 bg-tertiary/10 rounded-2xl flex items-start gap-4 border border-tertiary/15">
+          <span class="ms material-symbols-outlined text-tertiary mt-0.5 text-xl">verified_user</span>
+          <div>
+            <h4 class="font-black text-xs text-tertiary uppercase tracking-wider mb-1">Griot Guarantee</h4>
+            <p class="text-xs text-on-surface-variant leading-relaxed">Your feast is prepared fresh to order using family recipes and authentic ingredients. Quality is our legacy.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  ${FOOTER()}`;
+}
+
+function renderCartInner(){
+  const el=document.getElementById('ci');
+  if(el)el.innerHTML=cartHTML();
+}
+
+// ════════════════════════════════════════
+//  STORY PAGE
+// ════════════════════════════════════════
+function STORY(){
+  return`
+<div class="pt-24 pb-24 max-w-[1520px] mx-auto px-6 md:px-12">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center pt-12 mb-24">
+    <div>
+      <p class="text-tertiary text-[10px] font-black tracking-[.35em] uppercase mb-4">Our Heritage</p>
+      <h1 class="font-black tracking-tighter leading-[.92] text-on-surface mb-7" style="font-size:clamp(2.5rem,6vw,4.5rem)">THE MODERN<br><span class="text-primary-container">GRIOT</span><br>EXPERIENCE</h1>
+      <p class="text-on-surface-variant leading-[1.8] mb-6">In West African culture, a Griot is a storyteller — a keeper of oral history, culture, and truth. At Nigerian Jollof NYC, every plate is our story.</p>
+      <p class="text-on-surface-variant leading-[1.8] mb-8">Founded by culinary artisans who left Lagos for Manhattan, we bring the smoky hearths of Surulere to the architectural precision of New York's dining scene.</p>
+      <button onclick="go('menu')" class="btn-cta text-on-primary-container px-8 py-4 rounded-xl font-bold jg">Explore Our Menu</button>
+    </div>
+    <div class="relative">
+      <div class="rounded-3xl overflow-hidden aspect-[4/3] bg-surface-container-low">
+        <img src="${I.jollof}" class="fci w-full h-full object-cover" style="filter:saturate(1.3) brightness(.75);"/>
+      </div>
+      <div class="absolute -bottom-5 -left-5 bg-surface-container-highest p-5 rounded-2xl border border-white/8 shadow-2xl">
+        <p class="text-tertiary text-[10px] font-black tracking-widest uppercase mb-1">Founded</p>
+        <p class="text-3xl font-black text-on-surface tracking-tighter">2018</p>
+        <p class="text-on-surface-variant text-xs mt-1">Manhattan, NYC</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-24">
+    ${[
+      {n:'500+',l:'Weekly Orders',d:'Families fed with love every single week across NYC.'},
+      {n:'4.9★',l:'Average Rating',d:'Thousands of verified reviews across all platforms.'},
+      {n:'6',l:'Years of Craft',d:'Half a decade of refining every grain, every simmer.'},
+    ].map(s=>`
+    <div class="bg-surface-container-low rounded-2xl p-8 text-center">
+      <div class="text-4xl font-black text-tertiary tracking-tighter mb-2">${s.n}</div>
+      <div class="font-black text-on-surface text-sm uppercase tracking-wide mb-3">${s.l}</div>
+      <p class="text-on-surface-variant text-sm leading-relaxed">${s.d}</p>
+    </div>`).join('')}
+  </div>
+
+  <div class="bg-primary-container rounded-3xl p-12 md:p-20 text-center relative overflow-hidden">
+    <div class="absolute -top-20 -right-20 w-80 h-80 bg-black/10 rounded-full pointer-events-none"></div>
+    <div class="absolute -bottom-16 -left-16 w-64 h-64 bg-white/5 rounded-full pointer-events-none"></div>
+    <p class="text-on-primary-container/60 text-[10px] font-black tracking-[.4em] uppercase mb-5 relative z-10">The Chef's Table</p>
+    <h2 class="text-3xl md:text-5xl font-black tracking-tighter text-on-primary-container mb-6 relative z-10">An 8-Course Journey Through<br>The West African Diaspora</h2>
+    <p class="text-on-primary-container/75 max-w-lg mx-auto leading-relaxed mb-8 relative z-10">Reservations only. Every Tuesday & Thursday evening. 8 seats per night.</p>
+    <button class="bg-on-primary-container text-primary-container px-10 py-4 rounded-xl font-black text-base hover:opacity-90 transition-opacity relative z-10">Book Your Seat</button>
+  </div>
+</div>
+${FOOTER()}`;
+}
+
+// ════════════════════════════════════════
+//  CATERING PAGE
+// ════════════════════════════════════════
+function CATERING(){
+  return`
+<div class="pt-24 pb-24 max-w-[1520px] mx-auto px-6 md:px-12">
+  <div class="pt-12 mb-16">
+    <p class="text-tertiary text-[10px] font-black tracking-[.35em] uppercase mb-3">Corporate & Private Events</p>
+    <h1 class="font-black tracking-tighter leading-[.9] text-on-surface mb-7" style="font-size:clamp(2.5rem,7vw,5rem)">BRING THE<br><span class="text-primary-container">FEAST</span><br>TO YOU.</h1>
+    <p class="text-on-surface-variant max-w-md leading-relaxed">From intimate dinners to corporate banquets of 500+. We bring the full Griot experience — smoky, bold, and unforgettable.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-16">
+    ${[
+      {t:'Private Dining',d:'Intimate gatherings up to 20 guests. Full menu customization. Chef on-site.',p:'From $1,200',i:'🍽'},
+      {t:'Corporate Events',d:'Branded experiences for your team. Lagos-style boardroom feasts.',p:'From $3,500',i:'🏢'},
+      {t:'Weddings',d:"The most important day deserves Nigeria's finest. Full ceremony catering.",p:'Custom Quote',i:'💐'},
+    ].map(c=>`
+    <div class="bg-surface-container-low rounded-2xl p-8">
+      <div class="text-4xl mb-5">${c.i}</div>
+      <h3 class="text-xl font-black text-on-surface tracking-tight mb-3">${c.t}</h3>
+      <p class="text-on-surface-variant text-sm leading-relaxed mb-5">${c.d}</p>
+      <p class="text-tertiary font-black text-lg mb-5">${c.p}</p>
+      <button class="btn-cta text-on-primary-container px-6 py-3 rounded-xl font-bold text-sm">Get a Quote</button>
+    </div>`).join('')}
+  </div>
+
+  <div class="bg-surface-container-low rounded-3xl p-10 md:p-14">
+    <h2 class="text-3xl font-black tracking-tighter text-on-surface mb-8">Get in Touch</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      ${[['Your Name','text','e.g. Chidi Okeke'],['Email Address','email','chef@company.com'],['Event Type','text','e.g. Corporate Lunch'],['Expected Guests','number','e.g. 50']].map(([l,t,ph])=>`
+      <div>
+        <label class="text-on-surface-variant text-xs font-bold uppercase tracking-wide block mb-2">${l}</label>
+        <input type="${t}" placeholder="${ph}" class="bg-surface-container rounded-xl w-full px-4 py-3 text-on-surface text-sm border-0 outline-none focus:ring-1 focus:ring-tertiary"/>
+      </div>`).join('')}
+      <div class="md:col-span-2">
+        <label class="text-on-surface-variant text-xs font-bold uppercase tracking-wide block mb-2">Message</label>
+        <textarea rows="4" placeholder="Tell us about your event..." class="bg-surface-container rounded-xl w-full px-4 py-3 text-on-surface text-sm border-0 outline-none focus:ring-1 focus:ring-tertiary resize-none"></textarea>
+      </div>
+      <div class="md:col-span-2">
+        <button class="btn-cta text-on-primary-container px-10 py-4 rounded-xl font-bold text-base jg">Send Inquiry</button>
+      </div>
+    </div>
+  </div>
+</div>
+${FOOTER()}`;
+}
+
+// ════════════════════════════════════════
+//  SUCCESS PAGE
+// ════════════════════════════════════════
+function SUCCESS(){
+  const ord='NJ-'+Math.floor(Math.random()*9000+1000);
+  return`
+<div class="min-h-screen flex flex-col items-center justify-center text-center px-6 pt-24 pb-24">
+  <div class="text-7xl mb-7">🎉</div>
+  <p class="text-tertiary text-[10px] font-black tracking-[.4em] uppercase mb-4">Order Confirmed</p>
+  <h1 class="text-4xl md:text-5xl font-black tracking-tighter text-on-surface mb-4">Your Feast is Coming!</h1>
+  <p class="text-on-surface-variant text-lg mb-2 max-w-sm">Your order is being lovingly prepared by our kitchen team.</p>
+  <p class="text-tertiary font-bold mb-10">Estimated delivery: 45–60 minutes</p>
+
+  <div class="bg-surface-container-low rounded-2xl p-8 max-w-sm w-full mb-10">
+    <p class="text-on-surface-variant text-xs uppercase tracking-wider mb-3">Order Reference</p>
+    <p class="text-3xl font-black text-on-surface tracking-tight mb-4">${ord}</p>
+    <div class="h-px bg-white/8 mb-4"></div>
+    <div class="flex justify-between text-sm mb-2">
+      <span class="text-on-surface-variant">Payment</span>
+      <span class="text-on-surface font-semibold">Confirmed ✓</span>
+    </div>
+    <div class="flex justify-between text-sm">
+      <span class="text-on-surface-variant">Preparation</span>
+      <span class="text-tertiary font-bold">In Progress</span>
+    </div>
+    <div class="mt-4 h-px bg-white/8 mb-4"></div>
+    <p class="text-tertiary text-[10px] font-black tracking-[.25em] uppercase">The Modern Griot Experience</p>
+  </div>
+
+  <div class="flex flex-wrap gap-4 justify-center">
+    <button onclick="go('home')" class="btn-cta text-on-primary-container px-8 py-4 rounded-xl font-bold jg">Back to Home</button>
+    <button onclick="go('menu')" class="px-8 py-4 rounded-xl font-bold border border-white/15 text-on-surface hover:border-white/30 hover:bg-white/5 transition-all">Order Again</button>
+  </div>
+</div>
+${FOOTER()}`;
+}
+
+// ════════════════════════════════════════
+//  EVENT HANDLERS
+// ════════════════════════════════════════
+function postRender(pg,id){
+  if(pg==='product'){
+    _qty=1;
+    _heat=id&&P[id]&&P[id].heats?P[id].heats[1].l:'';
+  }
+}
+
+function setHeat(btn,heat){
+  _heat=heat;
+  document.querySelectorAll('.heat-btn').forEach(b=>{ b.classList.remove('on'); });
+  btn.classList.add('on');
+  const sl=document.getElementById('sh-label');
+  if(sl)sl.textContent=`${heat} · Single Serving`;
+}
+
+function setQty(d){
+  _qty=Math.max(1,_qty+d);
+  ['qn','qnm'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=_qty;});
+  if(CID){
+    const p=P[CID];
+    if(p){
+      const tot=(_qty*p.price).toFixed(2);
+      const tp=document.getElementById('tp');if(tp)tp.textContent=tot;
+      const tpm=document.getElementById('tpm');if(tpm)tpm.textContent=tot;
+    }
+  }
+}
+
+function doAdd(id){cartAdd(id,_qty,_heat||null);}
+
+function cQty(key,d){cartQty(key,d);renderCartInner();}
+function cRemove(key){cartRemove(key);renderCartInner();}
+
+function applyPromo(){
+  const inp=document.getElementById('pi');
+  const err=document.getElementById('pe');
+  if(!inp)return;
+  inp.classList.remove('ring-1','ring-error');
+  if(inp.value.toUpperCase().trim()===PROMO_CODE){
+    promoOn=true;
+    if(err){err.classList.add('hidden');}
+    renderCartInner();
+  } else {
+    if(err){err.classList.remove('hidden');}
+    inp.classList.add('ring-1','ring-error');
+  }
+}
+
+async function checkout(){
+  const name=(document.getElementById('cx-name')&&document.getElementById('cx-name').value)||'';
+  const email=(document.getElementById('cx-email')&&document.getElementById('cx-email').value)||'';
+  const phone=(document.getElementById('cx-phone')&&document.getElementById('cx-phone').value)||'';
+  const address=(document.getElementById('cx-address')&&document.getElementById('cx-address').value)||'';
+  const notes=(document.getElementById('cx-notes')&&document.getElementById('cx-notes').value)||'';
+  const errEl=document.getElementById('cx-err');
+  if(errEl){errEl.classList.add('hidden');errEl.textContent='';}
+  if(!name.trim()||!email.trim()||!address.trim()){
+    if(errEl){errEl.textContent='Please enter your name, email, and delivery address.';errEl.classList.remove('hidden');}
+    return;
+  }
+  const zoneSel=document.getElementById('cx-zone');
+  if(zoneSel)deliveryZone=zoneSel.value;
+  const sub=cartSub();
+  const dis=promoOn?sub*PROMO_PCT:0;
+  const dFee=deliveryFee();
+  const tax=sub*TAX_RATE;
+  const total=sub-dis+dFee+tax;
+  const payload={
+    customer_name:name.trim(),
+    email:email.trim(),
+    phone:phone.trim(),
+    address:address.trim(),
+    notes:notes.trim(),
+    items:cart.map(i=>({key:i.key,name:i.name,price:i.price,qty:i.qty})),
+    subtotal:sub,
+    discount:dis,
+    delivery:dFee,
+    delivery_zone_id:deliveryZone,
+    tax,
+    total,
+    promo_code:promoOn?PROMO_CODE:'',
+    payment_method:'Card',
+  };
+  const btn=document.getElementById('cx-btn');
+  if(btn){btn.disabled=true;btn.style.opacity='0.7';}
+  try{
+    const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(data.error||'Could not place order');
+    cart=[];promoOn=false;
+    saveCart();
+    go('success');
+  }catch(e){
+    if(errEl){errEl.textContent=e.message||'Order failed. Is the server running?';errEl.classList.remove('hidden');}
+  }
+  if(btn){btn.disabled=false;btn.style.opacity='';}
+}
+
+// Init
+badge();
+</script>
+</body>
+</html>

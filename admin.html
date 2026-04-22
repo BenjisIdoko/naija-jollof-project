@@ -1,0 +1,1458 @@
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Griot Admin — Nigerian Jollof NYC</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="assets/styles.css"/>
+<link rel="stylesheet" href="assets/admin.css"/>
+</head>
+<body class="admin-body">
+
+<div id="login-gate" class="login-gate open" aria-live="polite">
+  <div class="login-card">
+    <div class="font-black text-xl tracking-tighter mb-1">Griot Admin</div>
+    <p class="text-on-dim text-sm mb-6">Sign in with the server admin password to manage orders and the menu.</p>
+    <form id="login-form" onsubmit="loginSubmit(event);return false;">
+      <label class="label-field" for="login-pw">Password</label>
+      <input type="password" id="login-pw" autocomplete="current-password" required placeholder="••••••••"/>
+      <button type="submit" class="btn btn-red w-full justify-center mt-4">Sign in</button>
+    </form>
+    <p class="text-on-dim text-xs mt-5 leading-relaxed">Default local password is set in <code class="text-gold">.env</code> as <code class="text-gold">ADMIN_PASSWORD</code>. Use <code class="text-gold">npm run hash-password</code> for production hashes.</p>
+  </div>
+</div>
+
+<!-- OVERLAY (mobile) -->
+<div id="overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-40"></div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside id="sidebar">
+  <div class="p-4 mb-2 flex items-center gap-3" style="min-height:68px">
+    <div class="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center font-black text-sm text-white" style="background:#cf2e2e">NJ</div>
+    <div class="logo-text">
+      <div class="font-black text-xs text-on-s leading-tight tracking-tighter">NIGERIAN JOLLOF</div>
+      <div class="text-[9px] font-bold tracking-[.2em] uppercase" style="color:#5a5450">Admin Panel</div>
+    </div>
+    <button onclick="toggleSidebar()" class="ml-auto text-on-dim hover:text-on-s transition-colors">
+      <span class="ms material-symbols-outlined text-lg">menu</span>
+    </button>
+  </div>
+
+  <div class="px-2 mb-6">
+    <div class="text-[9px] font-black tracking-[.25em] uppercase px-4 mb-2" style="color:#353535">Overview</div>
+    <a onclick="nav('dashboard')" class="nav-item active" id="nav-dashboard">
+      <span class="ms material-symbols-outlined si text-[20px]">dashboard</span>
+      <span class="sl">Dashboard</span>
+    </a>
+    <a onclick="nav('analytics')" class="nav-item" id="nav-analytics">
+      <span class="ms material-symbols-outlined si text-[20px]">bar_chart</span>
+      <span class="sl">Analytics</span>
+    </a>
+  </div>
+
+  <div class="px-2 mb-6">
+    <div class="text-[9px] font-black tracking-[.25em] uppercase px-4 mb-2" style="color:#353535">Operations</div>
+    <a onclick="nav('orders')" class="nav-item" id="nav-orders">
+      <span class="ms material-symbols-outlined si text-[20px]">receipt_long</span>
+      <span class="sl">Orders</span>
+      <span class="sl-badge ml-auto px-2 py-0.5 rounded-full text-[10px] font-black" style="background:rgba(207,46,46,.2);color:#cf2e2e" id="badge-orders">3</span>
+    </a>
+    <a onclick="nav('products')" class="nav-item" id="nav-products">
+      <span class="ms material-symbols-outlined si text-[20px]">restaurant_menu</span>
+      <span class="sl">Products</span>
+    </a>
+    <a onclick="nav('payments')" class="nav-item" id="nav-payments">
+      <span class="ms material-symbols-outlined si text-[20px]">payments</span>
+      <span class="sl">Payments</span>
+    </a>
+    <a onclick="nav('customers')" class="nav-item" id="nav-customers">
+      <span class="ms material-symbols-outlined si text-[20px]">group</span>
+      <span class="sl">Customers</span>
+    </a>
+  </div>
+
+  <div class="px-2 mb-6">
+    <div class="text-[9px] font-black tracking-[.25em] uppercase px-4 mb-2" style="color:#353535">System</div>
+    <a onclick="nav('settings')" class="nav-item" id="nav-settings">
+      <span class="ms material-symbols-outlined si text-[20px]">settings</span>
+      <span class="sl">Settings</span>
+    </a>
+    <a href="#" onclick="logout();return false;" class="nav-item">
+      <span class="ms material-symbols-outlined si text-[20px]">logout</span>
+      <span class="sl">Sign out</span>
+    </a>
+    <a href="/index.html" target="_blank" rel="noopener" class="nav-item">
+      <span class="ms material-symbols-outlined si text-[20px]">open_in_new</span>
+      <span class="sl">View Store</span>
+    </a>
+  </div>
+
+  <!-- Admin Badge -->
+  <div class="mx-3 mt-auto mb-4 p-3 rounded-xl" style="background:#201f1f;display:flex;align-items:center;gap:10px">
+    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0" style="background:rgba(207,46,46,.25);color:#ffb3ac">AO</div>
+    <div class="sl min-w-0">
+      <div class="text-xs font-bold text-on-s truncate">Ade Okafor</div>
+      <div class="text-[10px]" style="color:#5a5450">Super Admin</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div id="main">
+  <!-- TOP BAR -->
+  <div class="flex items-center justify-between px-6 py-4 border-b" style="background:rgba(19,19,19,.85);backdrop-filter:blur(20px);position:sticky;top:0;z-index:30;border-color:rgba(255,255,255,.04)">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebar()" class="md:hidden text-on-dim hover:text-on-s">
+        <span class="ms material-symbols-outlined">menu</span>
+      </button>
+      <div id="page-title" class="font-black text-base tracking-tighter text-on-s">Dashboard</div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="relative">
+        <button onclick="nav('orders')" class="p-2 rounded-xl hover:bg-surf-hi transition-colors relative text-on-dim">
+          <span class="ms material-symbols-outlined">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" style="background:#cf2e2e"></span>
+        </button>
+      </div>
+      <button class="btn btn-red text-xs py-2 px-4" onclick="showModal('add-product')">
+        <span class="ms material-symbols-outlined text-[16px]">add</span> Add Product
+      </button>
+    </div>
+  </div>
+
+  <div class="p-6 max-w-[1400px] mx-auto">
+
+    <!-- ══════ DASHBOARD ══════ -->
+    <div id="sec-dashboard" class="section active">
+      <div class="mb-8">
+        <h1 class="text-2xl font-black tracking-tighter text-on-s">Good evening, Ade 👋</h1>
+        <p class="text-on-dim text-sm mt-1">Here's what's happening with your store today.</p>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="stat-card">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <div class="text-[10px] font-black tracking-[.2em] uppercase text-on-dim mb-1">Revenue Today</div>
+              <div class="kpi text-on-s" id="kpi-revenue">—</div>
+              <div class="text-xs text-success mt-1 flex items-center gap-1"><span class="ms material-symbols-outlined text-[13px] ms-f">trending_up</span>+12.4% vs yesterday</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(76,175,130,.15)">
+              <span class="ms material-symbols-outlined text-success text-[20px]">attach_money</span>
+            </div>
+          </div>
+          <div class="sparkline" id="sp1"></div>
+        </div>
+        <div class="stat-card">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <div class="text-[10px] font-black tracking-[.2em] uppercase text-on-dim mb-1">Orders Today</div>
+              <div class="kpi text-on-s" id="kpi-orders">—</div>
+              <div class="text-xs text-warn mt-1 flex items-center gap-1"><span class="ms material-symbols-outlined text-[13px] ms-f">trending_up</span>+3 this hour</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(252,103,0,.15)">
+              <span class="ms material-symbols-outlined text-warn text-[20px]">receipt_long</span>
+            </div>
+          </div>
+          <div class="sparkline" id="sp2"></div>
+        </div>
+        <div class="stat-card">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <div class="text-[10px] font-black tracking-[.2em] uppercase text-on-dim mb-1">Avg Order Value</div>
+              <div class="kpi text-on-s" id="kpi-aov">—</div>
+              <div class="text-xs text-on-dim mt-1">—2.1% vs last week</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(255,186,32,.12)">
+              <span class="ms material-symbols-outlined text-gold text-[20px]">shopping_bag</span>
+            </div>
+          </div>
+          <div class="sparkline" id="sp3"></div>
+        </div>
+        <div class="stat-card">
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <div class="text-[10px] font-black tracking-[.2em] uppercase text-on-dim mb-1">Pending Orders</div>
+              <div class="kpi" style="color:#cf2e2e" id="kpi-pending">—</div>
+              <div class="text-xs mt-1 flex items-center gap-1" style="color:#ffb3ac"><span class="ms material-symbols-outlined text-[13px]">schedule</span>Needs attention</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:rgba(207,46,46,.15)">
+              <span class="ms material-symbols-outlined text-red text-[20px] ms-f">warning</span>
+            </div>
+          </div>
+          <div class="sparkline" id="sp4"></div>
+        </div>
+      </div>
+
+      <!-- Chart + Recent Orders -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <div class="lg:col-span-2 chart-wrap">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="font-black text-on-s tracking-tight">Revenue Overview</h3>
+              <p class="text-on-dim text-xs mt-0.5">Last 7 days vs previous period</p>
+            </div>
+            <div class="flex gap-2">
+              <button class="tab on" onclick="setRevChart(this,'7d')">7D</button>
+              <button class="tab" onclick="setRevChart(this,'30d')">30D</button>
+            </div>
+          </div>
+          <canvas id="revchart" height="220"></canvas>
+        </div>
+
+        <!-- Top Dishes -->
+        <div class="chart-wrap">
+          <h3 class="font-black text-on-s tracking-tight mb-5">Top Dishes</h3>
+          <div class="space-y-4">
+            ${[
+              {n:'Signature Jollof Rice',pct:38,rev:'$698'},
+              {n:'Spicy Suya',pct:22,rev:'$396'},
+              {n:'Stewed Turkey',pct:18,rev:'$324'},
+              {n:'Tilapia Feast',pct:12,rev:'$221'},
+              {n:'Fried Plantains',pct:10,rev:'$186'},
+            ].map((d,i)=>`
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-xs font-semibold text-on-s">${d.n}</span>
+                <span class="text-xs font-black text-gold">${d.rev}</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${d.pct}%;background:${i===0?'#cf2e2e':i===1?'#fc6700':i===2?'#ffba20':'#353535'}"></div>
+              </div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Orders & Live Feed -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Orders -->
+        <div class="chart-wrap">
+          <div class="flex items-center justify-between mb-5">
+            <h3 class="font-black text-on-s tracking-tight">Recent Orders</h3>
+            <button onclick="nav('orders')" class="text-gold text-xs font-bold hover:underline flex items-center gap-1">View All <span class="ms material-symbols-outlined text-sm">arrow_forward</span></button>
+          </div>
+          <div id="dash-orders"></div>
+        </div>
+        <!-- Order Sources / Stats -->
+        <div class="chart-wrap">
+          <h3 class="font-black text-on-s tracking-tight mb-5">Order Sources</h3>
+          <canvas id="sourcechart" height="200"></canvas>
+          <div class="grid grid-cols-3 gap-3 mt-6">
+            ${[
+              {l:'Direct',v:'62%',c:'#cf2e2e'},
+              {l:'Delivery App',v:'28%',c:'#ffba20'},
+              {l:'Phone',v:'10%',c:'#fc6700'},
+            ].map(s=>`<div class="text-center">
+              <div class="w-3 h-3 rounded-full mx-auto mb-1" style="background:${s.c}"></div>
+              <div class="text-xs text-on-dim">${s.l}</div>
+              <div class="text-sm font-black text-on-s">${s.v}</div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ ANALYTICS ══════ -->
+    <div id="sec-analytics" class="section">
+      <h1 class="text-2xl font-black tracking-tighter text-on-s mb-8">Analytics</h1>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        ${[
+          {l:'Monthly Revenue',v:'$24,819',d:'+18.2%',pos:true},
+          {l:'Total Orders',v:'462',d:'+9.4%',pos:true},
+          {l:'New Customers',v:'87',d:'+23.1%',pos:true},
+          {l:'Avg Delivery Time',v:'38 min',d:'-4 min',pos:true},
+        ].map(k=>`<div class="stat-card">
+          <div class="text-[10px] font-black tracking-[.2em] uppercase text-on-dim mb-2">${k.l}</div>
+          <div class="kpi text-on-s text-xl">${k.v}</div>
+          <div class="text-xs mt-2 ${k.pos?'text-success':'text-red-lt'} flex items-center gap-1">
+            <span class="ms material-symbols-outlined text-[13px] ms-f">${k.pos?'trending_up':'trending_down'}</span>${k.d} this month
+          </div>
+        </div>`).join('')}
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="chart-wrap">
+          <h3 class="font-black text-on-s tracking-tight mb-5">Monthly Revenue (Last 6 Months)</h3>
+          <canvas id="monthlychart" height="240"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <h3 class="font-black text-on-s tracking-tight mb-5">Orders by Day of Week</h3>
+          <canvas id="dowchart" height="240"></canvas>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="chart-wrap">
+          <h3 class="font-black text-on-s tracking-tight mb-4">Heat Level Distribution</h3>
+          <canvas id="heatchart" height="200"></canvas>
+        </div>
+        <div class="chart-wrap lg:col-span-2">
+          <h3 class="font-black text-on-s tracking-tight mb-4">Category Revenue Split</h3>
+          <div class="space-y-4">
+            ${[
+              {cat:'Proteins',pct:44,v:'$10,920'},
+              {cat:'Main Course',pct:30,v:'$7,446'},
+              {cat:'Soups & Stews',pct:16,v:'$3,971'},
+              {cat:'Sides & Snacks',pct:10,v:'$2,482'},
+            ].map(c=>`<div>
+              <div class="flex justify-between mb-1.5 text-xs">
+                <span class="font-bold text-on-s">${c.cat}</span>
+                <span class="text-gold font-black">${c.v} <span class="text-on-dim font-normal">(${c.pct}%)</span></span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${c.pct}%;background:#cf2e2e"></div></div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ ORDERS ══════ -->
+    <div id="sec-orders" class="section">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl font-black tracking-tighter text-on-s">Orders</h1>
+          <p class="text-on-dim text-sm mt-0.5">Manage and fulfil customer orders</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="search-bar">
+            <span class="ms material-symbols-outlined text-on-dim text-[18px]">search</span>
+            <input type="text" id="order-search" placeholder="Search orders…" oninput="filterOrders()"/>
+          </div>
+          <button class="btn btn-ghost text-xs py-2" onclick="exportOrders()">
+            <span class="ms material-symbols-outlined text-[16px]">download</span> Export
+          </button>
+        </div>
+      </div>
+
+      <!-- Status Tabs -->
+      <div class="flex gap-2 mb-6 flex-wrap" id="order-tabs">
+        <button class="tab on" onclick="filterStatus(this,'all')">All <span class="text-on-dim" id="cnt-all">(0)</span></button>
+        <button class="tab" onclick="filterStatus(this,'new')">New <span class="text-on-dim" id="cnt-new">(0)</span></button>
+        <button class="tab" onclick="filterStatus(this,'preparing')">Preparing <span class="text-on-dim" id="cnt-preparing">(0)</span></button>
+        <button class="tab" onclick="filterStatus(this,'ready')">Ready <span class="text-on-dim" id="cnt-ready">(0)</span></button>
+        <button class="tab" onclick="filterStatus(this,'delivered')">Delivered <span class="text-on-dim" id="cnt-delivered">(0)</span></button>
+        <button class="tab" onclick="filterStatus(this,'cancelled')">Cancelled <span class="text-on-dim" id="cnt-cancelled">(0)</span></button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="tbl" id="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th><th>Customer</th><th>Items</th>
+              <th>Total</th><th>Status</th><th>Payment</th><th>Time</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ PRODUCTS ══════ -->
+    <div id="sec-products" class="section">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl font-black tracking-tighter text-on-s">Products</h1>
+          <p class="text-on-dim text-sm mt-0.5">Manage your menu items and pricing</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="search-bar">
+            <span class="ms material-symbols-outlined text-on-dim text-[18px]">search</span>
+            <input type="text" id="prod-search" placeholder="Search products…" oninput="filterProducts()"/>
+          </div>
+          <button class="btn btn-red text-xs py-2" onclick="showModal('add-product')">
+            <span class="ms material-symbols-outlined text-[16px]">add</span> Add Product
+          </button>
+        </div>
+      </div>
+
+      <!-- Cat Filter -->
+      <div class="flex gap-2 mb-6 flex-wrap" id="cat-tabs">
+        <button class="tab on" onclick="filterCat(this,'all')">All</button>
+        <button class="tab" onclick="filterCat(this,'mains')">Mains</button>
+        <button class="tab" onclick="filterCat(this,'proteins')">Proteins</button>
+        <button class="tab" onclick="filterCat(this,'soups')">Soups & Stews</button>
+        <button class="tab" onclick="filterCat(this,'sides')">Sides</button>
+        <button class="tab" onclick="filterCat(this,'drinks')">Drinks</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="products-grid"></div>
+    </div>
+
+    <!-- ══════ PAYMENTS ══════ -->
+    <div id="sec-payments" class="section">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl font-black tracking-tighter text-on-s">Payments</h1>
+          <p class="text-on-dim text-sm mt-0.5">Track all transactions and payouts</p>
+        </div>
+        <button class="btn btn-ghost text-xs py-2" onclick="exportPayments()">
+          <span class="ms material-symbols-outlined text-[16px]">download</span> Export CSV
+        </button>
+      </div>
+
+      <!-- Payment KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div class="stat-card">
+          <div class="text-[10px] font-black tracking-[.2em] uppercase text-on-dim mb-2">Total Collected</div>
+          <div class="text-2xl font-black text-success">$24,819.40</div>
+          <div class="text-xs text-on-dim mt-1">This month</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-[10px] font-black tracking-[.2em] uppercase text-on-dim mb-2">Pending Payout</div>
+          <div class="text-2xl font-black text-gold">$1,240.00</div>
+          <div class="text-xs text-on-dim mt-1">Next payout: Monday</div>
+        </div>
+        <div class="stat-card">
+          <div class="text-[10px] font-black tracking-[.2em] uppercase text-on-dim mb-2">Refunds Issued</div>
+          <div class="text-2xl font-black" style="color:#ffb3ac">$148.00</div>
+          <div class="text-xs text-on-dim mt-1">2 transactions</div>
+        </div>
+      </div>
+
+      <!-- Payment Integration Notice -->
+      <div class="mb-6 p-5 rounded-2xl border" style="background:rgba(255,186,32,.06);border-color:rgba(255,186,32,.2)">
+        <div class="flex items-start gap-4">
+          <span class="ms material-symbols-outlined text-gold text-xl mt-0.5">info</span>
+          <div>
+            <p class="font-black text-sm text-on-s mb-1">Payment Gateway: Stripe Connected</p>
+            <p class="text-xs text-on-dim leading-relaxed">Payments are processed via Stripe. All card data is handled securely by Stripe — your server never sees raw card numbers. Payouts are deposited every Monday to your linked bank account.</p>
+            <div class="flex gap-3 mt-3">
+              <a href="https://dashboard.stripe.com" target="_blank" class="btn btn-gold text-xs py-1.5">Open Stripe Dashboard <span class="ms material-symbols-outlined text-[13px]">open_in_new</span></a>
+              <button class="btn btn-ghost text-xs py-1.5">Configure Webhooks</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions Table -->
+      <div class="overflow-x-auto">
+        <table class="tbl">
+          <thead>
+            <tr><th>Transaction ID</th><th>Customer</th><th>Order</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr>
+          </thead>
+          <tbody id="payments-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ CUSTOMERS ══════ -->
+    <div id="sec-customers" class="section">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl font-black tracking-tighter text-on-s">Customers</h1>
+          <p class="text-on-dim text-sm mt-0.5">Your loyal griot community</p>
+        </div>
+        <div class="search-bar">
+          <span class="ms material-symbols-outlined text-on-dim text-[18px]">search</span>
+          <input type="text" placeholder="Search customers…"/>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="tbl">
+          <thead>
+            <tr><th>Customer</th><th>Email</th><th>Orders</th><th>Total Spent</th><th>Last Order</th><th>Tier</th></tr>
+          </thead>
+          <tbody id="customers-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════ SETTINGS ══════ -->
+    <div id="sec-settings" class="section">
+      <h1 class="text-2xl font-black tracking-tighter text-on-s mb-8">Settings</h1>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Store Info -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="chart-wrap">
+            <h3 class="font-black text-on-s tracking-tight mb-5">Store Information</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${[
+                ['Store Name','text','Nigerian Jollof NYC'],
+                ['Phone','tel','+1 (212) 555-0183'],
+                ['Email','email','orders@nigerianjollofnyc.com'],
+                ['Address','text','341 W 44th St, New York, NY'],
+                ['Delivery Radius (miles)','number','8'],
+                ['Delivery Fee ($)','number','4.99'],
+              ].map(([l,t,v])=>`<div>
+                <label class="text-[10px] font-black tracking-[.15em] uppercase text-on-dim block mb-2">${l}</label>
+                <input type="${t}" value="${v}"/>
+              </div>`).join('')}
+            </div>
+            <button class="btn btn-red mt-6">Save Changes</button>
+          </div>
+
+          <div class="chart-wrap">
+            <h3 class="font-black text-on-s tracking-tight mb-5">Operating Hours</h3>
+            <div class="space-y-3">
+              ${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((d,i)=>`
+              <div class="flex items-center gap-4">
+                <span class="text-xs font-bold text-on-dim w-20">${d}</span>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" ${i<5?'checked':i===5?'checked':''} class="w-4 h-4 rounded accent-red"/>
+                  <span class="text-xs text-on-dim">Open</span>
+                </label>
+                <input type="time" value="11:00" class="text-xs py-1.5 px-3 w-28"/>
+                <span class="text-on-dim text-xs">—</span>
+                <input type="time" value="${i<5?'22:00':'23:00'}" class="text-xs py-1.5 px-3 w-28"/>
+              </div>`).join('')}
+            </div>
+            <button class="btn btn-red mt-6">Save Hours</button>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="space-y-6">
+          <div class="chart-wrap">
+            <h3 class="font-black text-on-s tracking-tight mb-5">Payment Settings</h3>
+            <div class="space-y-4">
+              ${[
+                {l:'Stripe',s:'Connected',c:'success',i:'credit_card'},
+                {l:'Cash on Delivery',s:'Enabled',c:'success',i:'payments'},
+                {l:'Apple Pay',s:'Disabled',c:'off',i:'phone_iphone'},
+                {l:'Google Pay',s:'Disabled',c:'off',i:'android'},
+              ].map(p=>`<div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#201f1f">
+                    <span class="ms material-symbols-outlined text-on-dim text-[17px]">${p.i}</span>
+                  </div>
+                  <span class="text-sm font-semibold text-on-s">${p.l}</span>
+                </div>
+                <span class="badge ${p.c==='success'?'badge-delivered':'badge-cancelled'}">${p.s}</span>
+              </div>`).join('')}
+            </div>
+            <button class="btn btn-ghost mt-5 text-xs w-full justify-center" onclick="showPaymentSetup()">
+              <span class="ms material-symbols-outlined text-[16px]">settings</span> Configure Payments
+            </button>
+          </div>
+
+          <div class="chart-wrap">
+            <h3 class="font-black text-on-s tracking-tight mb-4">Notifications</h3>
+            <div class="space-y-4">
+              ${[
+                ['New Order Alert','SMS & Email',true],
+                ['Low Stock Warning','Email',true],
+                ['Daily Summary','Email',true],
+                ['Customer Review','Email',false],
+              ].map(([l,m,on])=>`<div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-semibold text-on-s">${l}</p>
+                  <p class="text-[11px] text-on-dim">${m}</p>
+                </div>
+                <button onclick="this.classList.toggle('!bg-red')" class="w-10 h-6 rounded-full relative transition-colors ${on?'!bg-red':'bg-surf-top'}" style="${on?'background:#cf2e2e':'background:#353535'}">
+                  <div class="absolute top-1 ${on?'right-1':'left-1'} w-4 h-4 rounded-full bg-white transition-all"></div>
+                </button>
+              </div>`).join('')}
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <h3 class="font-black text-on-s tracking-tight mb-4">Promo Codes</h3>
+            <div class="space-y-2 mb-4">
+              ${[
+                {c:'JOLLOF10',d:'10% off',u:'142 uses'},
+                {c:'GRIOT20',d:'20% off',u:'38 uses'},
+                {c:'WELCOME',d:'$5 off',u:'61 uses'},
+              ].map(p=>`<div class="flex items-center justify-between p-3 rounded-xl" style="background:#201f1f">
+                <div>
+                  <p class="text-xs font-black text-gold tracking-wide">${p.c}</p>
+                  <p class="text-[11px] text-on-dim mt-0.5">${p.d} · ${p.u}</p>
+                </div>
+                <button class="text-on-dim hover:text-on-s transition-colors"><span class="ms material-symbols-outlined text-[16px]">edit</span></button>
+              </div>`).join('')}
+            </div>
+            <button class="btn btn-ghost text-xs w-full justify-center">
+              <span class="ms material-symbols-outlined text-[16px]">add</span> Add Promo Code
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /max-w -->
+</div><!-- /main -->
+
+<!-- ═══ ORDER DETAIL MODAL ═══ -->
+<div class="modal-bg" id="modal-order">
+  <div class="modal" style="max-width:640px">
+    <div class="flex items-start justify-between mb-6">
+      <div>
+        <p class="text-[10px] font-black tracking-[.25em] uppercase text-on-dim mb-1">Order Details</p>
+        <h2 class="text-xl font-black text-on-s tracking-tight" id="mo-id">NJ-1001</h2>
+      </div>
+      <button onclick="closeModal('modal-order')" class="p-2 rounded-xl hover:bg-surf-hi transition-colors text-on-dim">
+        <span class="ms material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div id="mo-content"></div>
+  </div>
+</div>
+
+<!-- ═══ PRODUCT MODAL ═══ -->
+<div class="modal-bg" id="modal-product">
+  <div class="modal">
+    <div class="flex items-start justify-between mb-6">
+      <h2 class="text-xl font-black text-on-s tracking-tight" id="mp-title">Add Product</h2>
+      <button onclick="closeModal('modal-product')" class="p-2 rounded-xl hover:bg-surf-hi transition-colors text-on-dim">
+        <span class="ms material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form id="product-form" onsubmit="saveProduct(event)">
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="col-span-2">
+            <label class="label-field">Product Name</label>
+            <input type="text" id="fp-name" placeholder="e.g. Signature Jollof Rice" required/>
+          </div>
+          <div>
+            <label class="label-field">Category</label>
+            <select id="fp-cat" required>
+              <option value="mains">Mains</option>
+              <option value="proteins">Proteins</option>
+              <option value="soups">Soups & Stews</option>
+              <option value="sides">Sides</option>
+              <option value="drinks">Drinks</option>
+              <option value="snacks">Snacks</option>
+            </select>
+          </div>
+          <div>
+            <label class="label-field">Price ($)</label>
+            <input type="number" id="fp-price" placeholder="24.00" step="0.01" min="0" required/>
+          </div>
+          <div class="col-span-2">
+            <label class="label-field">Description</label>
+            <textarea id="fp-desc" rows="3" placeholder="Describe this dish…"></textarea>
+          </div>
+          <div>
+            <label class="label-field">Stock Status</label>
+            <select id="fp-stock">
+              <option value="available">Available</option>
+              <option value="limited">Limited</option>
+              <option value="soldout">Sold Out</option>
+            </select>
+          </div>
+          <div>
+            <label class="label-field">Badge</label>
+            <select id="fp-badge">
+              <option value="">None</option>
+              <option value="SIGNATURE">SIGNATURE</option>
+              <option value="HOT">HOT</option>
+              <option value="NEW">NEW</option>
+              <option value="BESTSELLER">BESTSELLER</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="label-field">Product image</label>
+            <input type="file" id="fp-image-file" accept="image/*" class="text-xs text-on-dim file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-surf-hi file:text-on-s" onchange="onProductImageFile(this)"/>
+            <p class="text-[11px] text-on-dim mt-1.5 mb-2">Or paste an image URL (e.g. from Unsplash or your CDN).</p>
+            <input type="text" id="fp-image-url" placeholder="https://…" class="w-full" oninput="syncProductImagePreview()"/>
+            <div id="fp-image-preview-wrap" class="hidden mt-3 flex items-start gap-3">
+              <img id="fp-image-preview" alt="" class="h-24 w-24 rounded-xl object-cover border border-white/10 flex-shrink-0 bg-surf-hi"/>
+              <button type="button" class="btn btn-ghost text-xs py-2" onclick="clearProductImage()">Remove image</button>
+            </div>
+          </div>
+        </div>
+        <input type="hidden" id="fp-id"/>
+      </div>
+      <div class="flex gap-3 mt-7">
+        <button type="submit" class="btn btn-red flex-1 justify-center">Save Product</button>
+        <button type="button" onclick="closeModal('modal-product')" class="btn btn-ghost">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═══ PAYMENT SETUP MODAL ═══ -->
+<div class="modal-bg" id="modal-payment-setup">
+  <div class="modal">
+    <div class="flex items-start justify-between mb-6">
+      <h2 class="text-xl font-black text-on-s tracking-tight">Payment Setup Guide</h2>
+      <button onclick="closeModal('modal-payment-setup')" class="p-2 rounded-xl hover:bg-surf-hi transition-colors text-on-dim">
+        <span class="ms material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="space-y-5">
+      <p class="text-sm text-on-dim leading-relaxed">To accept real payments, connect one of these providers to your storefront:</p>
+      ${[
+        {n:'Stripe',d:'Best for web stores. Accepts cards, Apple Pay, Google Pay. 2.9% + 30¢ per transaction.',l:'https://stripe.com',logo:'💳',rec:true},
+        {n:'Square',d:'Great if you also have a physical location. Free card reader available.',l:'https://squareup.com',logo:'⬛'},
+        {n:'PayPal',d:'Trusted by customers worldwide. Easy setup, higher fees (3.49% + 49¢).',l:'https://paypal.com',logo:'🅿'},
+        {n:'Flutterwave',d:'Best for Nigerian payments — accepts Naira, bank transfers, USSD.',l:'https://flutterwave.com',logo:'🦋'},
+      ].map(g=>`<div class="p-4 rounded-2xl flex items-start gap-4 ${g.rec?'border':'border border-transparent'}" style="${g.rec?'background:rgba(207,46,46,.08);border-color:rgba(207,46,46,.25)':'background:#201f1f'}">
+        <div class="text-2xl flex-shrink-0">${g.logo}</div>
+        <div class="flex-grow min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-black text-sm text-on-s">${g.n}</span>
+            ${g.rec?'<span class="badge badge-delivered text-[9px]">Recommended</span>':''}
+          </div>
+          <p class="text-xs text-on-dim leading-relaxed">${g.d}</p>
+        </div>
+        <a href="${g.l}" target="_blank" class="btn btn-ghost text-xs py-2 flex-shrink-0">Setup <span class="ms material-symbols-outlined text-[13px]">open_in_new</span></a>
+      </div>`).join('')}
+      <div class="p-4 rounded-2xl" style="background:rgba(255,186,32,.07);border:1px solid rgba(255,186,32,.15)">
+        <p class="text-xs text-gold font-black mb-1">💡 Integration Note</p>
+        <p class="text-xs text-on-dim leading-relaxed">After signing up with your chosen provider, add their JavaScript SDK to your storefront and replace the <code class="text-gold">checkout()</code> function with their payment intent flow. Stripe's hosted checkout takes under 30 minutes to integrate.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div id="toast">
+  <div class="px-5 py-3.5 rounded-2xl flex items-center gap-3 shadow-2xl text-sm font-bold" style="background:#353535;border:1px solid rgba(255,255,255,.08)">
+    <span class="ms material-symbols-outlined text-success text-[18px] ms-f">check_circle</span>
+    <span id="toast-msg">Saved!</span>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  API + DATA (SQLite backend)
+// ════════════════════════════════════════
+const STATUS_FLOW={new:'preparing',preparing:'ready',ready:'delivered'};
+const STATUS_LABELS={new:'New',preparing:'Preparing',ready:'Ready',delivered:'Delivered',cancelled:'Cancelled'};
+const STATUS_BADGE={new:'badge-new',preparing:'badge-prep',ready:'badge-ready',delivered:'badge-delivered',cancelled:'badge-cancelled'};
+
+const API='';
+
+async function api(path,opts={}){
+  const r=await fetch(API+path,{credentials:'include',headers:{'Content-Type':'application/json',...(opts.headers||{})},...opts});
+  const text=await r.text();
+  let data;
+  try{data=text?JSON.parse(text):{};}catch{throw new Error(text||r.statusText);}
+  if(!r.ok)throw new Error(data.error||r.statusText);
+  return data;
+}
+
+function showLoginGate(){const g=document.getElementById('login-gate');if(g)g.classList.add('open');}
+function hideLoginGate(){const g=document.getElementById('login-gate');if(g)g.classList.remove('open');}
+
+async function loginSubmit(e){
+  e.preventDefault();
+  const pw=document.getElementById('login-pw').value;
+  try{
+    await api('/api/auth/login',{method:'POST',body:JSON.stringify({password:pw})});
+    document.getElementById('login-pw').value='';
+    await loadAllData();
+    hideLoginGate();
+    nav('dashboard');
+    showToast('Welcome back');
+  }catch(err){showToast(err.message||'Login failed');}
+}
+
+async function logout(){
+  try{await api('/api/auth/logout',{method:'POST'});}catch(_){}
+  ORDERS=[];PRODUCTS=[];
+  showLoginGate();
+  showToast('Signed out');
+}
+
+let ORDERS=[];
+let PRODUCTS=[];
+let _orderFilter='all';
+let _catFilter='all';
+let _orderSearch='';
+let _prodSearch='';
+let editingProdId=null;
+
+async function loadOrdersFromApi(){ORDERS=await api('/api/admin/orders');}
+async function loadProductsFromApi(){PRODUCTS=await api('/api/admin/products');}
+
+async function loadAllData(){
+  await loadOrdersFromApi();
+  await loadProductsFromApi();
+  const pend=ORDERS.filter(o=>o.status==='new'||o.status==='preparing').length;
+  const kp=document.getElementById('kpi-pending');if(kp)kp.textContent=String(pend);
+  const paid=ORDERS.filter(o=>o.status!=='cancelled');
+  const aov=paid.length?paid.reduce((s,o)=>s+o.total,0)/paid.length:0;
+  const ka=document.getElementById('kpi-aov');if(ka)ka.textContent=aov?('$'+aov.toFixed(0)):'—';
+  renderOrders();
+  updateOrderCounts();
+  renderProducts();
+  renderDashOrders();
+  renderPayments();
+  renderCustomers();
+  await refreshStatsCharts();
+}
+
+async function refreshStatsCharts(){
+  try{
+    const s=await api('/api/admin/stats');
+    const k=document.getElementById('kpi-revenue');if(k)k.textContent='$'+Number(s.revenue||0).toLocaleString(undefined,{maximumFractionDigits:0});
+    const ko=document.getElementById('kpi-orders');if(ko)ko.textContent=String(s.orderCount||0);
+    if(revChart&&Array.isArray(s.last7)&&s.last7.length){
+      revChart.data.labels=s.last7.map(d=>d.d.slice(5));
+      revChart.data.datasets[0].data=s.last7.map(d=>d.rev||0);
+      if(revChart.data.datasets[1])revChart.data.datasets[1].data=s.last7.map(d=>Math.max(0,(d.rev||0)*0.88));
+      revChart.update();
+    }
+  }catch(_){/* charts optional */}
+}
+
+function saveOrders(){}
+function saveProducts(){}
+
+// ════════════════════════════════════════
+//  NAV
+// ════════════════════════════════════════
+const SECTIONS=['dashboard','analytics','orders','products','payments','customers','settings'];
+const PAGE_TITLES={dashboard:'Dashboard',analytics:'Analytics',orders:'Orders',products:'Products',payments:'Payments',customers:'Customers',settings:'Settings'};
+
+function nav(page){
+  SECTIONS.forEach(s=>{
+    document.getElementById('sec-'+s).classList.toggle('active',s===page);
+    const n=document.getElementById('nav-'+s);
+    if(n)n.classList.toggle('active',s===page);
+  });
+  document.getElementById('page-title').textContent=PAGE_TITLES[page]||page;
+  if(page==='orders')renderOrders();
+  if(page==='products')renderProducts();
+  if(page==='payments')renderPayments();
+  if(page==='customers')renderCustomers();
+  if(page==='analytics')initAnalyticsCharts();
+}
+
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const mn=document.getElementById('main');
+  const ov=document.getElementById('overlay');
+  if(window.innerWidth<768){
+    sb.classList.toggle('open');
+    if(ov)ov.classList.toggle('open');
+  } else {
+    sb.classList.toggle('collapsed');
+    mn.classList.toggle('expanded');
+  }
+}
+
+// ════════════════════════════════════════
+//  SPARKLINES
+// ════════════════════════════════════════
+function buildSparklines(){
+  [
+    {id:'sp1',vals:[30,45,38,52,61,57,74,68,83,100]},
+    {id:'sp2',vals:[20,28,22,31,35,29,34,38,30,34]},
+    {id:'sp3',vals:[48,52,50,55,53,57,54,52,55,54]},
+    {id:'sp4',vals:[1,4,2,6,3,5,2,7,4,3]},
+  ].forEach(({id,vals})=>{
+    const wrap=document.getElementById(id);
+    if(!wrap)return;
+    const max=Math.max(...vals);
+    wrap.innerHTML=vals.map((v,i)=>`<span style="height:${Math.round(v/max*100)}%;${i===vals.length-1?'background:#cf2e2e':''}" class="sparkline-bar" data-v="${v}"></span>`).join('');
+  });
+}
+
+// ════════════════════════════════════════
+//  CHARTS — DASHBOARD
+// ════════════════════════════════════════
+const chartDefaults={
+  color:'#e4beba',
+  borderColor:'rgba(255,255,255,.04)',
+  font:{family:'Plus Jakarta Sans',weight:'600'},
+};
+
+let revChart,sourceChart;
+
+function initDashCharts(){
+  // Revenue Chart
+  const rCtx=document.getElementById('revchart');
+  if(!rCtx)return;
+  revChart=new Chart(rCtx,{
+    type:'line',
+    data:{
+      labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets:[
+        {label:'This Week',data:[980,1240,1100,1580,1820,2100,1847],borderColor:'#cf2e2e',backgroundColor:'rgba(207,46,46,.08)',borderWidth:2.5,pointBackgroundColor:'#cf2e2e',pointRadius:4,tension:.4,fill:true},
+        {label:'Last Week',data:[820,1050,970,1320,1540,1780,1620],borderColor:'rgba(255,186,32,.4)',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:.4,borderDash:[4,4]},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#353535',titleColor:'#e5e2e1',bodyColor:'#8a8280',borderColor:'rgba(255,255,255,.08)',borderWidth:1,titleFont:{family:'Plus Jakarta Sans',weight:'800'},callbacks:{label:c=>`$${c.parsed.y.toLocaleString()}`}}},
+      scales:{
+        x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5a5450',font:{family:'Plus Jakarta Sans',size:11,weight:'600'}}},
+        y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5a5450',font:{family:'Plus Jakarta Sans',size:11,weight:'600'},callback:v=>`$${v}`}},
+      }
+    }
+  });
+
+  // Source Doughnut
+  const sCtx=document.getElementById('sourcechart');
+  if(!sCtx)return;
+  sourceChart=new Chart(sCtx,{
+    type:'doughnut',
+    data:{
+      labels:['Direct','Delivery App','Phone'],
+      datasets:[{data:[62,28,10],backgroundColor:['#cf2e2e','#ffba20','#fc6700'],borderColor:'#1c1b1b',borderWidth:4,hoverOffset:6}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#353535',titleColor:'#e5e2e1',bodyColor:'#8a8280',borderColor:'rgba(255,255,255,.08)',borderWidth:1,titleFont:{family:'Plus Jakarta Sans',weight:'800'}}},
+      cutout:'72%',
+    }
+  });
+}
+
+function setRevChart(btn,period){
+  document.querySelectorAll('#sec-dashboard .tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(period==='7d'){
+    revChart.data.datasets[0].data=[980,1240,1100,1580,1820,2100,1847];
+    revChart.data.datasets[1].data=[820,1050,970,1320,1540,1780,1620];
+    revChart.data.labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  } else {
+    revChart.data.datasets[0].data=[18400,22100,19800,24300,21900,26700,28400,24800,23100,27600,29800,31200,28900,26400,24100,22800,25600,27900,30100,28700,24800,22900,25100,27400,29200,31400,28600,26800,24200,22600];
+    revChart.data.datasets[1].data=[17200,20500,18400,22700,20300,24800,26400,23100,21600,25800,27900,29100,27100,24600,22500,21200,23900,26100,28100,26800,23100,21400,23600,25700,27300,29300,26800,25100,22700,21100];
+    revChart.data.labels=Array.from({length:30},(_,i)=>`${i+1}`);
+  }
+  revChart.update();
+}
+
+// ════════════════════════════════════════
+//  CHARTS — ANALYTICS
+// ════════════════════════════════════════
+function initAnalyticsCharts(){
+  setTimeout(()=>{
+    // Monthly
+    const mCtx=document.getElementById('monthlychart');
+    if(mCtx&&!mCtx._chart){
+      mCtx._chart=new Chart(mCtx,{
+        type:'bar',
+        data:{
+          labels:['Aug','Sep','Oct','Nov','Dec','Jan'],
+          datasets:[{label:'Revenue',data:[18200,20400,22100,19800,26700,24819],backgroundColor:['rgba(207,46,46,.5)','rgba(207,46,46,.5)','rgba(207,46,46,.5)','rgba(207,46,46,.5)','rgba(207,46,46,.5)','#cf2e2e'],borderRadius:8}]
+        },
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#353535',titleColor:'#e5e2e1',bodyColor:'#8a8280',borderColor:'rgba(255,255,255,.08)',borderWidth:1,callbacks:{label:c=>`$${c.parsed.y.toLocaleString()}`}}},
+          scales:{x:{grid:{display:false},ticks:{color:'#5a5450',font:{family:'Plus Jakarta Sans',size:11,weight:'600'}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5a5450',font:{family:'Plus Jakarta Sans',size:11,weight:'600'},callback:v=>`$${(v/1000).toFixed(0)}k`}}}
+        }
+      });
+    }
+    // DOW
+    const dCtx=document.getElementById('dowchart');
+    if(dCtx&&!dCtx._chart){
+      dCtx._chart=new Chart(dCtx,{
+        type:'bar',
+        data:{
+          labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+          datasets:[{label:'Orders',data:[38,42,44,51,68,94,85],backgroundColor:function(c){return c.parsed.y>=80?'#cf2e2e':c.parsed.y>=60?'rgba(207,46,46,.6)':'rgba(207,46,46,.3)'},borderRadius:8}]
+        },
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#353535',titleColor:'#e5e2e1',bodyColor:'#8a8280',borderColor:'rgba(255,255,255,.08)',borderWidth:1}},
+          scales:{x:{grid:{display:false},ticks:{color:'#5a5450',font:{family:'Plus Jakarta Sans',size:11,weight:'600'}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#5a5450',font:{family:'Plus Jakarta Sans',size:11,weight:'600'}}}}
+        }
+      });
+    }
+    // Heat level pie
+    const hCtx=document.getElementById('heatchart');
+    if(hCtx&&!hCtx._chart){
+      hCtx._chart=new Chart(hCtx,{
+        type:'pie',
+        data:{
+          labels:['Lagos Breeze (Mild)','Mainland Heat (Med)','Smoky Inferno (Hot)'],
+          datasets:[{data:[28,52,20],backgroundColor:['rgba(255,186,32,.7)','#cf2e2e','rgba(207,46,46,.4)'],borderColor:'#1c1b1b',borderWidth:3}]
+        },
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#8a8280',font:{family:'Plus Jakarta Sans',size:11,weight:'600'},boxWidth:12,padding:12}},tooltip:{backgroundColor:'#353535',titleColor:'#e5e2e1',bodyColor:'#8a8280',borderColor:'rgba(255,255,255,.08)',borderWidth:1}}}
+      });
+    }
+  },50);
+}
+
+// ════════════════════════════════════════
+//  DASHBOARD MINI ORDERS
+// ════════════════════════════════════════
+function renderDashOrders(){
+  const el=document.getElementById('dash-orders');
+  if(!el)return;
+  const latest=ORDERS.slice(0,5);
+  el.innerHTML=latest.map(o=>`
+  <div class="flex items-center gap-3 py-3.5 border-b border-white/[.04] cursor-pointer hover:opacity-80 transition-opacity last:border-0" onclick="openOrder('${o.id}')">
+    <div class="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-black flex-shrink-0" style="background:rgba(207,46,46,.15);color:#ffb3ac">${o.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+    <div class="flex-grow min-w-0">
+      <p class="text-sm font-bold text-on-s truncate">${o.name}</p>
+      <p class="text-xs text-on-dim truncate">${o.items.map(i=>i.n).join(', ')}</p>
+    </div>
+    <div class="text-right flex-shrink-0">
+      <p class="text-sm font-black text-gold">$${o.total.toFixed(2)}</p>
+      <span class="badge ${STATUS_BADGE[o.status]}">${STATUS_LABELS[o.status]}</span>
+    </div>
+  </div>`).join('');
+}
+
+// ════════════════════════════════════════
+//  ORDERS
+// ════════════════════════════════════════
+function timeAgo(iso){
+  const d=new Date(iso),now=new Date();
+  const mins=Math.round((now-d)/60000);
+  if(mins<1)return'Just now';
+  if(mins<60)return`${mins}m ago`;
+  const hrs=Math.floor(mins/60);
+  if(hrs<24)return`${hrs}h ago`;
+  return`${Math.floor(hrs/24)}d ago`;
+}
+
+function filterOrders(){_orderSearch=document.getElementById('order-search')?.value.toLowerCase()||'';renderOrders();}
+function filterStatus(btn,s){
+  _orderFilter=s;
+  document.querySelectorAll('#order-tabs .tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderOrders();
+}
+
+function renderOrders(){
+  updateOrderCounts();
+  let filtered=ORDERS;
+  if(_orderFilter!=='all')filtered=filtered.filter(o=>o.status===_orderFilter);
+  if(_orderSearch)filtered=filtered.filter(o=>o.id.toLowerCase().includes(_orderSearch)||o.name.toLowerCase().includes(_orderSearch)||o.items.some(i=>i.n.toLowerCase().includes(_orderSearch)));
+
+  const tbody=document.getElementById('orders-body');
+  if(!tbody)return;
+  tbody.innerHTML=filtered.map(o=>`
+  <tr onclick="openOrder('${o.id}')">
+    <td><span class="font-black text-on-s text-[13px]">${o.id}</span></td>
+    <td>
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-black flex-shrink-0" style="background:rgba(207,46,46,.2);color:#ffb3ac">${o.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+        <div>
+          <p class="font-bold text-on-s text-xs">${o.name}</p>
+          <p class="text-on-dim text-[11px]">${o.email}</p>
+        </div>
+      </div>
+    </td>
+    <td><span class="text-on-dim text-xs">${o.items.map(i=>`${i.q}× ${i.n}`).join(', ')}</span></td>
+    <td><span class="font-black text-gold">$${o.total.toFixed(2)}</span></td>
+    <td><span class="badge ${STATUS_BADGE[o.status]}">${STATUS_LABELS[o.status]}</span></td>
+    <td><span class="badge ${o.payment==='paid'?'badge-paid':o.payment==='refund'?'badge-refund':'badge-pending'}">${o.payment}</span></td>
+    <td><span class="text-on-dim text-xs">${timeAgo(o.ts)}</span></td>
+    <td onclick="event.stopPropagation()">
+      <div class="flex items-center gap-1.5">
+        ${STATUS_FLOW[o.status]?`<button onclick="advanceOrder('${o.id}')" class="btn btn-gold text-[11px] py-1.5 px-3">→ ${STATUS_LABELS[STATUS_FLOW[o.status]]}</button>`:''}
+        ${o.status!=='cancelled'&&o.status!=='delivered'?`<button onclick="cancelOrder('${o.id}')" class="btn btn-danger text-[11px] py-1.5 px-3">Cancel</button>`:''}
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+function updateOrderCounts(){
+  const counts={all:ORDERS.length,new:0,preparing:0,ready:0,delivered:0,cancelled:0};
+  ORDERS.forEach(o=>counts[o.status]=(counts[o.status]||0)+1);
+  Object.keys(counts).forEach(k=>{
+    const el=document.getElementById('cnt-'+k);
+    if(el)el.textContent=`(${counts[k]})`;
+  });
+  const nb=document.getElementById('badge-orders');
+  const newCount=(counts.new||0)+(counts.preparing||0);
+  if(nb){nb.textContent=newCount;nb.style.display=newCount>0?'':'none';}
+}
+
+async function advanceOrder(id){
+  const o=ORDERS.find(x=>x.id===id);
+  if(!o||!STATUS_FLOW[o.status])return;
+  const next=STATUS_FLOW[o.status];
+  try{
+    await api(`/api/admin/orders/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({status:next})});
+    o.status=next;
+    renderOrders();renderDashOrders();updateOrderCounts();
+    const kp=document.getElementById('kpi-pending');if(kp)kp.textContent=String(ORDERS.filter(x=>x.status==='new'||x.status==='preparing').length);
+    showToast(`Order ${id} → ${STATUS_LABELS[next]}`);
+  }catch(e){showToast(e.message||'Update failed');}
+}
+
+async function cancelOrder(id){
+  if(!confirm(`Cancel order ${id}?`))return;
+  try{
+    await api(`/api/admin/orders/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({status:'cancelled'})});
+    const o=ORDERS.find(x=>x.id===id);
+    if(o)o.status='cancelled';
+    renderOrders();renderDashOrders();updateOrderCounts();
+    const kp=document.getElementById('kpi-pending');if(kp)kp.textContent=String(ORDERS.filter(x=>x.status==='new'||x.status==='preparing').length);
+    showToast(`Order ${id} cancelled`);
+  }catch(e){showToast(e.message||'Cancel failed');}
+}
+
+function openOrder(id){
+  const o=ORDERS.find(x=>x.id===id);
+  if(!o)return;
+  document.getElementById('mo-id').textContent=o.id;
+  document.getElementById('mo-content').innerHTML=`
+    <div class="grid grid-cols-2 gap-4 mb-6">
+      <div class="p-4 rounded-2xl" style="background:#201f1f">
+        <p class="label-field">Customer</p>
+        <p class="font-bold text-on-s text-sm">${o.name}</p>
+        <p class="text-on-dim text-xs mt-0.5">${o.email}</p>
+        <p class="text-on-dim text-xs">${o.phone}</p>
+      </div>
+      <div class="p-4 rounded-2xl" style="background:#201f1f">
+        <p class="label-field">Delivery Address</p>
+        <p class="text-on-s text-sm leading-relaxed">${o.address}</p>
+        ${o.deliveryZone?`<p class="label-field mt-3">Shipping zone</p><p class="text-on-s text-xs">${o.deliveryZone}</p>`:''}
+        ${o.notes?`<p class="text-gold text-xs mt-1.5 font-bold">📝 ${o.notes}</p>`:''}
+      </div>
+    </div>
+
+    <div class="mb-5">
+      <p class="label-field mb-3">Order Items</p>
+      <div class="space-y-2">
+        ${o.items.map(i=>`
+        <div class="flex justify-between items-center p-3 rounded-xl" style="background:#201f1f">
+          <span class="text-on-s text-sm">${i.q}× ${i.n}</span>
+          <span class="font-black text-gold text-sm">$${(i.p*i.q).toFixed(2)}</span>
+        </div>`).join('')}
+      </div>
+      <div class="flex justify-between items-center px-3 mt-3">
+        <span class="text-on-dim text-sm">Delivery + Tax</span>
+        <span class="text-on-dim text-sm">$${(o.total-o.items.reduce((s,i)=>s+i.p*i.q,0)).toFixed(2)}</span>
+      </div>
+      <div class="flex justify-between items-center px-3 mt-2 pt-3 border-t border-white/[.06]">
+        <span class="font-black text-on-s">Total</span>
+        <span class="font-black text-gold text-lg">$${o.total.toFixed(2)}</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 mb-6">
+      <div class="p-3 rounded-xl text-center" style="background:#201f1f">
+        <p class="label-field">Status</p>
+        <span class="badge ${STATUS_BADGE[o.status]}">${STATUS_LABELS[o.status]}</span>
+      </div>
+      <div class="p-3 rounded-xl text-center" style="background:#201f1f">
+        <p class="label-field">Payment</p>
+        <span class="badge ${o.payment==='paid'?'badge-paid':o.payment==='refund'?'badge-refund':'badge-pending'}">${o.payment} · ${o.method}</span>
+      </div>
+    </div>
+
+    <div class="flex gap-3 flex-wrap">
+      ${STATUS_FLOW[o.status]?`<button onclick="advanceOrder('${o.id}');closeModal('modal-order')" class="btn btn-red flex-1 justify-center">Mark as ${STATUS_LABELS[STATUS_FLOW[o.status]]}</button>`:''}
+      ${o.status!=='cancelled'&&o.status!=='delivered'?`<button onclick="cancelOrder('${o.id}');closeModal('modal-order')" class="btn btn-danger">Cancel Order</button>`:''}
+      <button onclick="printOrder('${o.id}')" class="btn btn-ghost"><span class="ms material-symbols-outlined text-[15px]">print</span></button>
+    </div>`;
+  showModal('modal-order');
+}
+
+function printOrder(id){
+  const o=ORDERS.find(x=>x.id===id);
+  if(!o)return;
+  const w=window.open('','_blank','width=400,height=600');
+  w.document.write(`<html><head><title>Order ${o.id}</title><style>body{font-family:sans-serif;padding:20px;font-size:13px}h2{font-size:18px;margin:0 0 4px}hr{border:none;border-top:1px solid #eee;margin:12px 0}.row{display:flex;justify-content:space-between;margin:4px 0}.total{font-weight:900;font-size:15px}</style></head><body>
+  <h2>Nigerian Jollof NYC</h2><p style="color:#888;margin:0 0 12px">Order Receipt</p>
+  <hr><p><strong>${o.id}</strong> · ${new Date(o.ts).toLocaleString()}</p>
+  <p>${o.name} · ${o.address}</p><hr>
+  ${o.items.map(i=>`<div class="row"><span>${i.q}× ${i.n}</span><span>$${(i.p*i.q).toFixed(2)}</span></div>`).join('')}
+  <hr><div class="row total"><span>Total</span><span>$${o.total.toFixed(2)}</span></div>
+  <p style="margin-top:16px;color:#888;font-size:11px">Payment: ${o.payment} via ${o.method}</p>
+  <p style="color:#888;font-size:11px">Thank you for your feast! 🍛</p>
+  </body></html>`);
+  w.print();
+}
+
+function exportOrders(){
+  const rows=[['Order ID','Customer','Email','Items','Total','Status','Payment','Method','Time']];
+  ORDERS.forEach(o=>rows.push([o.id,o.name,o.email,o.items.map(i=>`${i.q}x ${i.n}`).join('|'),o.total,o.status,o.payment,o.method,o.ts]));
+  downloadCSV(rows,'orders-export.csv');
+}
+
+// ════════════════════════════════════════
+//  PRODUCTS
+// ════════════════════════════════════════
+function filterCat(btn,cat){
+  _catFilter=cat;
+  document.querySelectorAll('#cat-tabs .tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderProducts();
+}
+
+function filterProducts(){
+  _prodSearch=document.getElementById('prod-search')?.value.toLowerCase()||'';
+  renderProducts();
+}
+
+function renderProducts(){
+  let prods=[...PRODUCTS];
+  if(_catFilter!=='all')prods=prods.filter(p=>p.cat===_catFilter);
+  if(_prodSearch)prods=prods.filter(p=>p.name.toLowerCase().includes(_prodSearch)||p.cat.toLowerCase().includes(_prodSearch));
+
+  const grid=document.getElementById('products-grid');
+  if(!grid)return;
+  grid.innerHTML=prods.map(p=>`
+  <div class="bg-surf-lo rounded-2xl overflow-hidden flex flex-col">
+    <div class="h-32 flex items-center justify-center relative overflow-hidden" style="background:#201f1f">
+      ${p.imageUrl?`<img src=${JSON.stringify(p.imageUrl)} alt="" class="absolute inset-0 w-full h-full object-cover"/>`:''}
+      ${p.imageUrl?'':`<span style="font-size:3rem">${catEmoji(p.cat)}</span>`}
+      ${p.badge?`<span class="absolute top-3 left-3 z-10 badge ${p.badge==='HOT'?'badge-new':p.badge==='BESTSELLER'?'badge-delivered':'badge-prep'}">${p.badge}</span>`:''}
+      <span class="absolute top-3 right-3 z-10 badge ${p.stock==='available'?'badge-delivered':p.stock==='limited'?'badge-prep':'badge-cancelled'}">${p.stock}</span>
+    </div>
+    <div class="p-5 flex flex-col flex-grow">
+      <div class="flex-grow">
+        <p class="text-[10px] font-black tracking-[.2em] uppercase text-on-dim mb-1">${p.cat}</p>
+        <h3 class="font-black text-on-s text-sm tracking-tight leading-tight mb-1.5">${p.name}</h3>
+        <p class="text-on-dim text-xs leading-relaxed">${p.desc}</p>
+      </div>
+      <div class="flex items-center justify-between mt-4">
+        <span class="text-gold font-black text-xl">$${p.price}</span>
+        <span class="text-on-dim text-[11px]">${p.orders||0} orders</span>
+      </div>
+      <div class="flex gap-2 mt-4">
+        <button onclick="editProduct('${p.id}')" class="btn btn-ghost text-xs flex-1 justify-center py-2">
+          <span class="ms material-symbols-outlined text-[15px]">edit</span> Edit
+        </button>
+        <button onclick="deleteProduct('${p.id}')" class="btn btn-danger text-xs py-2 px-3">
+          <span class="ms material-symbols-outlined text-[15px]">delete</span>
+        </button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+function catEmoji(c){return{mains:'🍛',proteins:'🥩',soups:'🍲',sides:'🫙',drinks:'🥤',snacks:'🥟'}[c]||'🍽';}
+
+const MAX_PRODUCT_IMAGE_FILE=1.2*1024*1024;
+
+function syncProductImagePreview(){
+  const u=document.getElementById('fp-image-url').value.trim();
+  const w=document.getElementById('fp-image-preview-wrap');
+  const im=document.getElementById('fp-image-preview');
+  if(!w||!im)return;
+  if(u){
+    im.src=u;
+    w.classList.remove('hidden');
+  }else{
+    im.removeAttribute('src');
+    w.classList.add('hidden');
+  }
+}
+
+function clearProductImage(){
+  const urlEl=document.getElementById('fp-image-url');
+  const fileEl=document.getElementById('fp-image-file');
+  if(urlEl)urlEl.value='';
+  if(fileEl)fileEl.value='';
+  syncProductImagePreview();
+}
+
+function onProductImageFile(input){
+  const f=input.files&&input.files[0];
+  if(!f)return;
+  if(!f.type.startsWith('image/')){
+    showToast('Please choose an image file');
+    input.value='';
+    return;
+  }
+  if(f.size>MAX_PRODUCT_IMAGE_FILE){
+    showToast('Image too large (max ~1.2MB)');
+    input.value='';
+    return;
+  }
+  const r=new FileReader();
+  r.onload=()=>{
+    document.getElementById('fp-image-url').value=String(r.result||'');
+    syncProductImagePreview();
+  };
+  r.onerror=()=>{showToast('Could not read image');input.value='';};
+  r.readAsDataURL(f);
+}
+
+function showModal(type){
+  if(type==='add-product'){
+    editingProdId=null;
+    document.getElementById('mp-title').textContent='Add Product';
+    document.getElementById('product-form').reset();
+    document.getElementById('fp-id').value='';
+    clearProductImage();
+    document.getElementById('modal-product').classList.add('open');
+  } else {
+    document.getElementById(type).classList.add('open');
+  }
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+function editProduct(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!p)return;
+  editingProdId=id;
+  document.getElementById('mp-title').textContent='Edit Product';
+  document.getElementById('fp-id').value=id;
+  document.getElementById('fp-name').value=p.name;
+  document.getElementById('fp-cat').value=p.cat;
+  document.getElementById('fp-price').value=p.price;
+  document.getElementById('fp-desc').value=p.desc||'';
+  document.getElementById('fp-stock').value=p.stock||'available';
+  document.getElementById('fp-badge').value=p.badge||'';
+  const fileEl=document.getElementById('fp-image-file');
+  if(fileEl)fileEl.value='';
+  document.getElementById('fp-image-url').value=p.imageUrl||'';
+  syncProductImagePreview();
+  document.getElementById('modal-product').classList.add('open');
+}
+
+async function saveProduct(e){
+  e.preventDefault();
+  const payload={
+    name:document.getElementById('fp-name').value.trim(),
+    cat:document.getElementById('fp-cat').value,
+    price:parseFloat(document.getElementById('fp-price').value),
+    desc:document.getElementById('fp-desc').value.trim(),
+    stock:document.getElementById('fp-stock').value,
+    badge:document.getElementById('fp-badge').value,
+    imageUrl:document.getElementById('fp-image-url').value.trim(),
+  };
+  try{
+    if(editingProdId){
+      await api(`/api/admin/products/${encodeURIComponent(editingProdId)}`,{method:'PUT',body:JSON.stringify(payload)});
+    }else{
+      await api('/api/admin/products',{method:'POST',body:JSON.stringify({...payload,id:'p'+Date.now()})});
+    }
+    await loadProductsFromApi();
+    closeModal('modal-product');
+    renderProducts();
+    showToast(editingProdId?'Product updated!':'Product added!');
+  }catch(err){showToast(err.message||'Save failed');}
+}
+
+async function deleteProduct(id){
+  if(!confirm('Delete this product?'))return;
+  try{
+    await api(`/api/admin/products/${encodeURIComponent(id)}`,{method:'DELETE'});
+    await loadProductsFromApi();
+    renderProducts();
+    showToast('Product deleted');
+  }catch(err){showToast(err.message||'Delete failed');}
+}
+
+// ════════════════════════════════════════
+//  PAYMENTS
+// ════════════════════════════════════════
+function renderPayments(){
+  const tbody=document.getElementById('payments-body');
+  if(!tbody)return;
+  const rows=ORDERS.map(o=>({
+    id:'txn_'+String(o.id).replace(/[^a-zA-Z0-9]/g,''),
+    customer:o.name,
+    order:o.id,
+    amount:o.total,
+    method:o.method||'Card',
+    status:o.payment||'pending',
+    date:o.ts,
+  }));
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="7" class="text-on-dim text-xs" style="padding:20px">No payment history yet. Orders from the storefront appear here.</td></tr>';
+    return;
+  }
+  tbody.innerHTML=rows.map(p=>`
+  <tr>
+    <td><code class="text-[11px] text-on-dim">${p.id}</code></td>
+    <td><span class="text-on-s text-xs font-semibold">${p.customer}</span></td>
+    <td><span class="text-gold text-xs font-bold">${p.order}</span></td>
+    <td><span class="font-black text-on-s">$${p.amount.toFixed(2)}</span></td>
+    <td>
+      <div class="flex items-center gap-1.5">
+        <span class="ms material-symbols-outlined text-on-dim text-[15px]">${{Stripe:'credit_card','Apple Pay':'phone_iphone','Google Pay':'android',Cash:'payments'}[p.method]||'credit_card'}</span>
+        <span class="text-on-dim text-xs">${p.method}</span>
+      </div>
+    </td>
+    <td><span class="badge ${p.status==='paid'?'badge-paid':p.status==='refund'?'badge-refund':'badge-pending'}">${p.status}</span></td>
+    <td><span class="text-on-dim text-xs">${new Date(p.date).toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</span></td>
+  </tr>`).join('');
+}
+
+function exportPayments(){
+  const rows=[['Transaction ID','Customer','Order','Amount','Method','Status','Date']];
+  ORDERS.forEach(o=>{
+    rows.push(['txn_'+String(o.id).replace(/[^a-zA-Z0-9]/g,''),o.name,o.id,o.total,o.method||'Card',o.payment||'pending',o.ts]);
+  });
+  downloadCSV(rows,'payments-export.csv');
+  showToast('CSV downloaded!');
+}
+
+// ════════════════════════════════════════
+//  CUSTOMERS
+// ════════════════════════════════════════
+function renderCustomers(){
+  const tbody=document.getElementById('customers-body');
+  if(!tbody)return;
+  const tierColor={
+    'Chief Griot':'#ffba20',
+    'Griot Gold':'#cf2e2e',
+    'Pepper Patron':'#fc6700',
+    'Jollof Lover':'#353535',
+  };
+  const map=new Map();
+  ORDERS.forEach(o=>{
+    const key=o.email||o.name;
+    if(!map.has(key))map.set(key,{name:o.name,email:o.email||'—',orders:0,spent:0,last:o.ts});
+    const m=map.get(key);
+    if(o.status!=='cancelled'){m.orders+=1;m.spent+=o.total;}
+    if(new Date(o.ts)>new Date(m.last))m.last=o.ts;
+  });
+  const list=[...map.values()].sort((a,b)=>b.spent-a.spent);
+  if(!list.length){
+    tbody.innerHTML='<tr><td colspan="6" class="text-on-dim text-xs" style="padding:20px">No customers yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML=list.map(c=>{
+    const tier=c.spent>=800?'Chief Griot':c.spent>=400?'Griot Gold':c.spent>=150?'Pepper Patron':'Jollof Lover';
+    const lastLabel=timeAgo(c.last);
+    return`
+  <tr>
+    <td>
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl flex items-center justify-center text-[11px] font-black flex-shrink-0" style="background:rgba(207,46,46,.15);color:#ffb3ac">${c.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+        <span class="font-bold text-on-s text-sm">${c.name}</span>
+      </div>
+    </td>
+    <td><span class="text-on-dim text-xs">${c.email}</span></td>
+    <td><span class="font-bold text-on-s">${c.orders}</span></td>
+    <td><span class="font-black text-gold">$${c.spent.toFixed(0)}</span></td>
+    <td><span class="text-on-dim text-xs">${lastLabel}</span></td>
+    <td><span class="badge" style="background:${tierColor[tier]||'#353535'}20;color:${tierColor[tier]||'#8a8280'}">${tier}</span></td>
+  </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════
+function showPaymentSetup(){showModal('modal-payment-setup');}
+
+let toastTimer;
+function showToast(msg){
+  document.getElementById('toast-msg').textContent=msg;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function downloadCSV(rows,filename){
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=filename;a.click();
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open');});
+});
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',async()=>{
+  buildSparklines();
+  initDashCharts();
+  try{
+    const me=await api('/api/auth/me');
+    if(me.admin){
+      hideLoginGate();
+      await loadAllData();
+    }else{
+      showLoginGate();
+    }
+  }catch{
+    showLoginGate();
+  }
+});
+</script>
+</body>
+</html>
