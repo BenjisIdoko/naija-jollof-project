@@ -35,7 +35,7 @@ body {
   color: var(--color_on_surface);
   line-height: 1.5;
   overflow-x: hidden;
-  min-height: 100vh;
+  min-height: 100svh;
 }
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
